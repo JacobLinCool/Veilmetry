@@ -1,0 +1,5 @@
+name = "veilmetry"
+compatibility_date = "2026-11-28"
+
+[assets]
+directory = "./apps/web/build"
