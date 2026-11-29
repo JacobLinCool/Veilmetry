@@ -13,5 +13,5 @@ it('creates a fresh text file from the verified privacy output', async () => {
   expect(output.file.name).toBe('veilmetry-redacted.txt');
   expect(output.file.lastModified).toBe(0);
   expect(await output.file.text()).toBe('Share my number █.');
-  await expect(createVerifiedOutput(source, plan, source)).rejects.toThrow(/未通過驗證/);
+  await expect(createVerifiedOutput(source, plan, source)).rejects.toThrow(/output-verification/);
 });

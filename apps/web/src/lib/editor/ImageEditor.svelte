@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useI18n } from '#lib/i18n/index.js';
   import { Hand, Maximize, Minus, MousePointer2, Plus, SquareDashed } from '@lucide/svelte';
   import { validateRegion, type ImageBox, type ImageInput, type ImageQuad, type ImageRegion } from '@veilmetry/privacy-core';
   import ImageCanvas from '#lib/ImageCanvas.svelte';
@@ -34,22 +35,12 @@
     | (GestureStart & { kind: 'resize'; region: ImageEditorRegion; handle: Handle; scale: number });
   interface Pinch { gap: number; midpoint: Point; origin: Point; zoom: number }
 
+  const { t, formatNumber } = useI18n();
   const maximumZoom = 8;
   const instructionId = $props.id();
-  const instructions: Record<Tool, string> = {
-    draw: '在影像上拖出遮蔽框。',
-    select: '點選遮蔽框，拖曳移動或調整角點。',
-    pan: '拖曳以平移影像。',
-  };
-  const maskLabels: Record<MaskState, string> = {
-    masked: '輸出時遮蔽',
-    partial: '輸出時部分遮蔽',
-    revealed: '輸出時保留',
-  };
-  const corners: ReadonlyArray<{ name: Corner; label: string }> = [
-    { name: 'nw', label: '左上' }, { name: 'ne', label: '右上' },
-    { name: 'sw', label: '左下' }, { name: 'se', label: '右下' },
-  ];
+  const instructions: Record<Tool, string> = { draw: 'image.drawHint', select: 'image.selectHint', pan: 'image.panHint' };
+  const maskLabels: Record<MaskState, string> = { masked: 'common.outputMasked', partial: 'common.outputPartial', revealed: 'common.outputKept' };
+  const corners: readonly Corner[] = ['nw', 'ne', 'sw', 'se'];
   const vertices = [0, 1, 2, 3] as const;
 
   let viewport: HTMLDivElement | undefined = $state();
@@ -276,22 +267,22 @@
 {/snippet}
 
 <div class="image-editor">
-  <div class="image-controls" aria-label="影像工具" role="group">
+  <div class="image-controls" aria-label={t('image.tools')} role="group">
     {#if editing}
-      <div class="tool-group" aria-label="框選工具" role="group">
-        <button type="button" class:active={tool === 'select'} aria-pressed={tool === 'select'} data-testid="image-tool-select" title="選取／移動" onclick={() => (toolChoice = 'select')} aria-label="選取／移動"><MousePointer2 size={15} /></button>
-        <button type="button" class:active={tool === 'draw'} aria-pressed={tool === 'draw'} data-testid="image-tool-draw" title="新增遮蔽框" onclick={() => (toolChoice = 'draw')}><SquareDashed size={15} /><span>新增範圍</span></button>
-        <button type="button" class:active={tool === 'pan'} aria-pressed={tool === 'pan'} data-testid="image-tool-pan" title="平移" onclick={() => (toolChoice = 'pan')} aria-label="平移"><Hand size={15} /></button>
+      <div class="tool-group" aria-label={t('image.regionTools')} role="group">
+        <button type="button" class:active={tool === 'select'} aria-pressed={tool === 'select'} data-testid="image-tool-select" title={t('image.select')} onclick={() => (toolChoice = 'select')} aria-label={t('image.select')}><MousePointer2 size={15} /></button>
+        <button type="button" class:active={tool === 'draw'} aria-pressed={tool === 'draw'} data-testid="image-tool-draw" title={t('image.draw')} onclick={() => (toolChoice = 'draw')}><SquareDashed size={15} /><span>{t('image.add')}</span></button>
+        <button type="button" class:active={tool === 'pan'} aria-pressed={tool === 'pan'} data-testid="image-tool-pan" title={t('image.pan')} onclick={() => (toolChoice = 'pan')} aria-label={t('image.pan')}><Hand size={15} /></button>
       </div>
     {/if}
-    <div class="tool-group zoom-controls" aria-label="縮放工具" role="group">
-      <button type="button" disabled={zoom <= 1} data-testid="image-zoom-out" title="縮小" aria-label="縮小" onclick={() => adjustZoom(zoom / 1.25)}><Minus size={15} /></button>
-      <output aria-label="縮放比例" data-testid="image-zoom-level">{Math.round(zoom * 100)}%</output>
-      <button type="button" disabled={zoom >= maximumZoom} data-testid="image-zoom-in" title="放大" aria-label="放大" onclick={() => adjustZoom(zoom * 1.25)}><Plus size={15} /></button>
-      <button type="button" data-testid="image-zoom-fit" title="符合視窗" aria-label="符合視窗" onclick={fitView}><Maximize size={15} /></button>
+    <div class="tool-group zoom-controls" aria-label={t('image.zoomControls')} role="group">
+      <button type="button" disabled={zoom <= 1} data-testid="image-zoom-out" title={t('image.zoomOut')} aria-label={t('image.zoomOut')} onclick={() => adjustZoom(zoom / 1.25)}><Minus size={15} /></button>
+      <output aria-label={t('image.zoom')} data-testid="image-zoom-level">{formatNumber(zoom, { style: 'percent', maximumFractionDigits: 0 })}</output>
+      <button type="button" disabled={zoom >= maximumZoom} data-testid="image-zoom-in" title={t('image.zoomIn')} aria-label={t('image.zoomIn')} onclick={() => adjustZoom(zoom * 1.25)}><Plus size={15} /></button>
+      <button type="button" data-testid="image-zoom-fit" title={t('image.zoomFit')} aria-label={t('image.zoomFit')} onclick={fitView}><Maximize size={15} /></button>
     </div>
   </div>
-  {#if editing}<p class="tool-hint" id={instructionId} aria-live="polite">{instructions[tool]}</p>{/if}
+  {#if editing}<p class="tool-hint" id={instructionId} aria-live="polite">{t(instructions[tool])}</p>{/if}
 
   <div
     class="viewport"
@@ -300,7 +291,7 @@
     class:dragging={gesture?.kind === 'pan'}
     bind:this={viewport}
     role="region"
-    aria-label={mode === 'preview' ? '遮蔽影像檢視區' : '影像編輯區'}
+    aria-label={mode === 'preview' ? t('image.redactedView') : t('image.editor')}
     aria-describedby={editing ? instructionId : undefined}
     data-testid="image-viewport"
     onpointerdown={pointerStart}
@@ -317,7 +308,7 @@
       style:left={`calc(50% + ${pan.x}px)`}
       style:top={`calc(50% + ${pan.y}px)`}
     >
-      <ImageCanvas {image} label={mode === 'preview' ? '輸出預覽圖片' : '原始圖片'} {...(mode === 'preview' ? { testId: 'preview-image' } : {})} />
+      <ImageCanvas {image} label={mode === 'preview' ? t('image.preview') : t('image.original')} {...(mode === 'preview' ? { testId: 'preview-image' } : {})} />
       {#if editing}
         {#if maskPath}
           <svg class="mask-overlay" viewBox={`0 0 ${image.width} ${image.height}`} preserveAspectRatio="none" aria-hidden="true">
@@ -327,7 +318,7 @@
         {#each regions as region (region.id)}
           {@const area = displayedRegion(region)}
           {@const box = imageRegionBounds(area)}
-          {@const label = `${area.kind === 'image-quad' ? '四角範圍 · ' : ''}${region.label} · ${maskLabels[region.maskState]}`}
+          {@const label = t(area.kind === 'image-quad' ? 'image.quadLabel' : 'image.regionLabel', { region: region.label, status: t(maskLabels[region.maskState]) })}
           <div
             class="box"
             class:quad={area.kind === 'image-quad'}
@@ -351,7 +342,7 @@
               data-mask-state={region.maskState}
               style:clip-path={area.kind === 'image-quad' ? clipQuad(area, box) : undefined}
               tabindex={tool === 'select' ? 0 : -1}
-              aria-label={`${label}，${region.origin === 'annotation' ? 'AI 建議' : '手動調整'}`}
+              aria-label={t('image.regionSource', { label, source: t(region.origin === 'annotation' ? 'common.aiSuggestion' : 'common.manualAdjustment') })}
               aria-pressed={region.id === selectedId}
               title={label}
               onclick={() => { if (tool === 'select') onSelect?.(region.id); }}
@@ -364,11 +355,11 @@
                   {@const point = area.points[vertex]}
                   <button type="button" class="handle vertex" data-testid="image-quad-handle" data-vertex={vertex} data-box-id={region.id}
                     style:left={`${100 * (point.x - box.x) / box.width}%`} style:top={`${100 * (point.y - box.y) / box.height}%`}
-                    aria-label={`調整第 ${vertex + 1} 個角點`} title={`調整第 ${vertex + 1} 個角點`} onkeydown={(event) => keyEdit(event, region, vertex)}></button>
+                    aria-label={t('image.vertex', { count: vertex + 1 })} title={t('image.vertex', { count: vertex + 1 })} onkeydown={(event) => keyEdit(event, region, vertex)}></button>
                 {/each}
               {:else}
-                {#each corners as corner (corner.name)}
-                  <button type="button" class={`handle ${corner.name}`} data-testid="image-box-handle" data-corner={corner.name} data-box-id={region.id} aria-label={`調整${corner.label}角`} title={`調整${corner.label}角`} onkeydown={(event) => keyEdit(event, region, corner.name)}></button>
+                {#each corners as corner (corner)}
+                  <button type="button" class={`handle ${corner}`} data-testid="image-box-handle" data-corner={corner} data-box-id={region.id} aria-label={t('image.resize', { corner: t(`image.corner.${corner}`) })} title={t('image.resize', { corner: t(`image.corner.${corner}`) })} onkeydown={(event) => keyEdit(event, region, corner)}></button>
                 {/each}
               {/if}
             {/if}

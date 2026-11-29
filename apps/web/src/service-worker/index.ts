@@ -1,23 +1,24 @@
 import { version } from '$app/env';
 import { assets as staticAssets, immutable } from '$app/manifest';
-import { resolve } from '$app/paths';
 import { self as worker } from '$app/service-worker';
+import { localeIds, localePath, manifestPath, shareTargetPath } from '../lib/i18n/registry';
+import { publicBase as base } from '../lib/i18n/site';
 import { clearOfflineMessage, offlineCachePrefix } from '../lib/platform/offline-cache-scope';
 import { receiveShare } from '../lib/platform/share-target';
 import { purgeExpiredShares } from '../lib/platform/workspace';
 
-const shell = resolve('/');
-const base = shell.slice(0, -1);
 const prefix = offlineCachePrefix(base);
 const cacheName = `${prefix}${version}`;
+const shells = new Set(localeIds.map((locale) => `${base}${localePath(locale)}`));
+const shareTargets = new Map(localeIds.map((locale) => [`${base}${shareTargetPath(locale)}`, `${base}${localePath(locale)}`]));
 const assets = new Set<string>([
   ...immutable.map(({ path }) => `${base}/${path}`),
   ...staticAssets.filter(({ path }) => path !== '_headers').map(({ path }) => `${base}/${path}`),
+  ...localeIds.map((locale) => `${base}${manifestPath(locale)}`),
 ]);
-const appShell = [shell, ...[...assets].filter((asset) => !asset.endsWith('.wasm'))];
+const appShell = [...shells, ...[...assets].filter((asset) => !asset.endsWith('.wasm'))];
 const workerAssets = `${base}/_app/immutable/workers/`;
 const runtimeManifest = `${base}/model-runtime.json`;
-const sharePath = `${base}/_share-target`;
 let appEnabled = true;
 
 function isModelRuntime(pathname: string): boolean {
@@ -90,8 +91,9 @@ worker.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (url.origin !== worker.location.origin) return;
-  if (request.method === 'POST' && url.pathname === sharePath) {
-    const landing = new URL(shell, worker.location.origin);
+  const shareLanding = shareTargets.get(url.pathname);
+  if (request.method === 'POST' && shareLanding) {
+    const landing = new URL(shareLanding, worker.location.origin);
     if (appEnabled) event.respondWith(receiveShare(request, landing, () => appEnabled));
     else {
       landing.searchParams.set('share', 'error');
@@ -101,10 +103,15 @@ worker.addEventListener('fetch', (event) => {
   }
   if (!appEnabled) return;
   if (request.method !== 'GET') return;
-  if (request.mode === 'navigate' && url.pathname === shell) {
+  if (request.mode === 'navigate' && shells.has(`${url.pathname}/`)) {
+    url.pathname += '/';
+    event.respondWith(Response.redirect(url, 308));
+    return;
+  }
+  if (request.mode === 'navigate' && shells.has(url.pathname)) {
     event.respondWith((async () => {
-      const cached = await (await caches.open(cacheName)).match(shell);
-      return cached ?? fetch(new URL(shell, worker.location.origin));
+      const cached = await (await caches.open(cacheName)).match(url.pathname);
+      return cached ?? fetch(request);
     })());
     return;
   }

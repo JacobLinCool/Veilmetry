@@ -1,3 +1,4 @@
+import { localize } from './i18n';
 import { describe, expect, it } from 'vitest';
 import { createMaskPlan, sanitize, type ImageInput, type PrivacyAnnotation, type PrivacyPolicy, type TextInput, type TextSpan } from '@veilmetry/privacy-core';
 import { annotationsForPlan, buildReviewRegions, mergeVerifiedFindings, setReviewOverride } from './review';
@@ -10,6 +11,8 @@ const annotations: readonly PrivacyAnnotation[] = [
 ];
 const policy: PrivacyPolicy = { identity: 4, location: 4, time: 0 };
 
+const i18n = localize(() => 'zh-hant');
+
 describe('workspace review', () => {
   it('keeps an overlapping annotation protected when the user moves a different proposal', () => {
     const override = { id: 'annotation:identity', region: span(6, 9), mode: 'force-protect' } as const;
@@ -18,7 +21,7 @@ describe('workspace review', () => {
 
     expect(plan.regions).toEqual([span(2, 4), span(6, 9)]);
     expect(sanitize(source, plan).text).toBe('ab█ef█j');
-    const reviewed = buildReviewRegions(source, annotations, [override], plan);
+    const reviewed = buildReviewRegions(i18n, source, annotations, [override], plan);
     expect(reviewed[0]).toMatchObject({ region: span(6, 9), annotation: annotations[0], origin: 'override', masked: true });
   });
 
@@ -53,16 +56,16 @@ describe('workspace review', () => {
       id: 'corner', mode: 'force-protect', region: { kind: 'image', x: 1, y: 1, width: 1, height: 1 },
     } as const;
     const outside = createMaskPlan(image, [diagonal], { ...policy, identity: 0 }, [boxOutsideTheQuad]);
-    expect(buildReviewRegions(image, [diagonal], [boxOutsideTheQuad], outside)[0])
+    expect(buildReviewRegions(i18n, image, [diagonal], [boxOutsideTheQuad], outside)[0])
       .toMatchObject({ label: '身分', masked: false, maskState: 'revealed' });
 
     const full = createMaskPlan(image, [diagonal], policy);
-    expect(buildReviewRegions(image, [diagonal], [], full)[0]).toMatchObject({ masked: true, maskState: 'masked' });
+    expect(buildReviewRegions(i18n, image, [diagonal], [], full)[0]).toMatchObject({ masked: true, maskState: 'masked' });
 
     const revealCenter = {
       id: 'center', mode: 'force-reveal', region: { kind: 'image', x: 6, y: 6, width: 1, height: 1 },
     } as const;
     const partial = createMaskPlan(image, [diagonal], policy, [revealCenter]);
-    expect(buildReviewRegions(image, [diagonal], [revealCenter], partial)[0]).toMatchObject({ masked: true, maskState: 'partial' });
+    expect(buildReviewRegions(i18n, image, [diagonal], [revealCenter], partial)[0]).toMatchObject({ masked: true, maskState: 'partial' });
   });
 });

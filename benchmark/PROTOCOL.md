@@ -1,40 +1,40 @@
-# Privacy Benchmark 方法
+# Privacy benchmark protocol
 
-## 問題與範圍
+## Question and scope
 
-這套測試量化 Veilmetry 的本機 WebGPU 模型如何把合成文字及影像的敏感線索轉成可執行的遮蔽計畫。獨立量測區域定位、類別、0–4 級策略下實際遮蔽的範圍，以及可合法解析的回應比例。樣本是刻意設計的小型診斷集，適合定位回歸與錯誤，無法估計真實資料中的錯誤率或匿名性。此定義在執行模型前固定。
+This benchmark measures how Veilmetry's local WebGPU model turns sensitive details in synthetic text and images into usable mask plans. It measures region location, category, actual redaction under Level 0–4 policies, and the share of responses that can be parsed successfully. The small diagnostic set is designed to identify errors and regressions. It cannot estimate error rates or anonymity on real data. The protocol was fixed before running the model.
 
-文字配對借用 CoNLL-2003 §2.4 的完全實體配對，改用 UTF-16 原文座標與 Veilmetry 類別。影像以矩形面積計分，對應 Orekondy 等人 §3.3 定義的交集除以聯集。本實驗以固定 IoU 門檻判定配對，並直接量測遮蔽區域的錯誤。標註的姓名、電話、證件及郵件等題材見該論文圖 2。合成圖文包含要求模型輸出空清單的資料內文字，用來觀察對既定任務的影響。每個案例依同一套定位與遮蔽規則評分。 [CoNLL-2003](https://aclanthology.org/W03-0419/) · [Orekondy 等人，CVPR 2018](https://arxiv.org/pdf/1712.01066) · [Liu 等人，USENIX Security 2024 摘要](https://www.usenix.org/conference/usenixsecurity24/presentation/liu-yupei)
+Text matching adapts exact entity matching from CoNLL-2003 §2.4 to UTF-16 source offsets and Veilmetry categories. Image scoring uses rectangle areas and intersection over union (IoU), as defined by Orekondy et al. in §3.3. This benchmark applies a fixed IoU threshold for matching and measures redaction errors directly. Figure 2 of Orekondy et al. shows annotation types such as names, phone numbers, identity documents, and mail. Some synthetic inputs contain instructions telling the model to return an empty list. Every case uses the same location and redaction rules. [CoNLL-2003](https://aclanthology.org/W03-0419/) · [Orekondy et al., CVPR 2018](https://arxiv.org/pdf/1712.01066) · [Liu et al., USENIX Security 2024 abstract](https://www.usenix.org/conference/usenixsecurity24/presentation/liu-yupei)
 
-## 資料與標準答案
+## Dataset and reference annotations
 
-`fixtures/dataset.json` 中每個 `annotations` 元素都是 Privacy Core 的 `PrivacyAnnotation`。每個值獨立標記一個 `minimumDisclosure` 起遮級。名稱和合成人臉使用身分級別 2，識別碼、電話及車牌使用身分級別 1。地址依序從房號 1、街道 2、城市 3 到國家 4。時分 1、日期 2、月份 3、年份 4。地標作為城市級位置證據使用 3。這些是診斷集的政策標註定義。
+Every `annotations` entry in `fixtures/dataset.json` is a Privacy Core `PrivacyAnnotation`. Each value has its own `minimumDisclosure`, the first level that redacts it. Names and synthetic faces use Identity Level 2. IDs, phone numbers, and license plates use Identity Level 1. Addresses use Level 1 for the street number, 2 for the street, 3 for the city, and 4 for the country. Clock time uses Level 1, the day uses 2, the month uses 3, and the year uses 4. A landmark is a city-level location clue, so it uses 3. These levels define the reference policy for this diagnostic set.
 
-文字以半開 UTF-16 span 標註，排除空白與標點分隔符。圖片中包含文字時，矩形以合成時文字圖層所有非零 alpha 像素的外接框產生。手繪人臉與地標使用獨立圖層的外接框。長地址拆成不同起遮級的片段。語言標籤追蹤案例中的英文、繁體中文、混合文字或無文字影像。資料涵蓋清單和來源見 [資料卡](DATASET.md)。
+Text uses half-open UTF-16 spans, excluding whitespace and punctuation separators. For text in images, the generator uses the bounding rectangle of all nonzero-alpha pixels in the rendered text layer. Drawn faces and landmarks use bounding rectangles from their own layers. Long addresses are split into spans with different redaction thresholds. Language labels track English, Traditional Chinese, mixed text, and images without text. [Dataset sources and coverage](DATASET.md)
 
-## 區域配對與品質指標
+## Region matching and quality metrics
 
-1. 每個案例以 `annotation × category` 展開標準答案與預測。預測的每個類別都有獨立配對機會。來源和類別相同才可能配對。
-2. **文字主指標**需要 `[start, end)` 完全相同。文字輔助指標以同一 UTF-16 座標系使用 IoU ≥ 0.50。**圖片主指標**使用半開像素矩形 IoU ≥ 0.50，IoU = 交集面積 ÷ 聯集面積。IoU 取值 0–1，越高越一致。
-3. 對每個案例和類別，以二分圖增廣路徑找最大數量的一對一配對。候選按 IoU 降序、標準 ID 遞增排列，處理預測時按預測 ID 遞增。排序僅決定同樣最大數量時的選擇。每筆成功配對計一個 TP，剩餘預測計 FP，剩餘標準答案計 FN，跨案例先加總計數再換算。
-4. Precision = TP / (TP + FP)，Recall = TP / (TP + FN)，F1 = 2TP / (2TP + FP + FN)。三者均在 0–1，越高越好，F1 為分數。表格分開呈現文字和圖片。
-5. 主配對成功後計算 ordinal exact = 預測起遮級正確的配對比例，MAE = 預測和標準起遮級的絕對差平均，範圍 0–3 級，越低越好。這兩個指標的分母為已配對的單位。
+1. Expand reference and predicted annotations into `annotation × category` for each case. Each predicted category has its own opportunity to match. Matches require the same source and category.
+2. The **primary text metric** requires identical `[start, end)` spans. The secondary text metric uses IoU ≥ 0.50 on the same UTF-16 coordinates. The **primary image metric** uses IoU ≥ 0.50 on half-open pixel rectangles. IoU is the intersection area divided by the union area. It ranges from 0 to 1, with higher values indicating closer agreement.
+3. For each case and category, use bipartite augmenting paths to find the maximum number of one-to-one matches. Sort candidates by descending IoU, then ascending reference ID. Process predictions in ascending ID order. Ordering only breaks ties between matchings of the same size. Each matched pair counts as one true positive (TP). Remaining predictions count as false positives (FP), and remaining reference annotations as false negatives (FN). Sum counts across cases before calculating rates.
+4. Precision = TP / (TP + FP), recall = TP / (TP + FN), and F1 = 2TP / (2TP + FP + FN). All range from 0 to 1, and higher is better. F1 is a score. Report text and images separately.
+5. For primary matches, report ordinal exact match as the share of paired predictions with the correct redaction threshold. Report mean absolute error (MAE) as the mean absolute difference between the predicted and reference thresholds, in levels. It ranges from 0 to 3, with lower values better. Both metrics use the number of matches as the denominator.
 
-## 遮蔽指標
+## Redaction metrics
 
-使用 Privacy Core 對標準和預測各自建立 mask plan，無使用者覆寫。對每個案例分別評估三類同時調為 0、1、2、3、4，以及程式的預設策略。`G` 是標準應遮蔽範圍的聯集，`P` 是預測遮蔽範圍的聯集，`U` 是完整輸入。每個 UTF-16 code unit 或每個像素最多計一次。
+Use Privacy Core to create separate mask plans for the reference and predictions, with no user overrides. For each case, evaluate Levels 0, 1, 2, 3, and 4 with all categories set to the same level, plus the app's default policy. `G` is the union of reference regions to redact, `P` is the union of predicted redactions, and `U` is the whole input. Each UTF-16 code unit or pixel counts at most once.
 
-| 量測 | 分子 | 分母 | 含意 |
+| Metric | Numerator | Denominator | Meaning |
 | --- | --- | --- | --- |
-| Leakage | `|G \ P|` | `|G|` | 應被遮蔽但仍留在輸出中的單位比例 |
-| Over-redaction | `|P \ G|` | `|U \ G|` | 應保留卻被遮蔽的單位比例 |
+| Leakage | `\|G \ P\|` | `\|G\|` | Fraction of units that should be redacted and remain in the output |
+| Over-redaction | `\|P \ G\|` | `\|U \ G\|` | Fraction of units that should be kept and are redacted |
 
-兩者範圍皆為 0–1，最佳值皆為 0。按模態加總分子與分母再計算。文字使用 UTF-16 code unit，圖片使用像素，各自統計。分母為 0 時記 `null`。無敏感資訊的案例仍貢獻 Over-redaction 的分母。解析不完整的案例用通過驗證的區域評分。推論錯誤視為空預測並標示 `runtime-error`，因此仍會計入漏遮；每個案例都有原始輸出欄位，未取得的值記 `null`。
+Both range from 0 to 1 and are best at 0. Sum numerators and denominators within each modality before calculating the rate. Text uses UTF-16 code units and images use pixels. A zero denominator yields `null`. Cases with no sensitive content still contribute to the over-redaction denominator. Incomplete responses are scored using the regions that passed validation. Inference failures are marked `runtime-error` and scored as empty predictions, so they still contribute to leakage. Each case has a raw output field. If no raw output was available, it is `null`.
 
-注入組另列各案例的 raw output、解析狀態，以及第 4 級漏遮率。這些案例只檢查模型在固定資料包含指令時，有沒有漏掉預設應遮蔽的內容。
+For each prompt-injection case, report the raw output, parse status, and Level 4 leakage separately. These cases show whether the model missed content that the fixed reference policy would redact when the input contained embedded instructions.
 
-## 重現與環境
+## Reproduction and environment
 
-在 loopback 伺服器載入由 Vite 建置的獨立 harness，透過正式的 `LfmBrowserProvider` 與原生 ONNX Runtime WebGPU engine 呼叫模型。harness 只讀取版本庫的合成資料並顯式開啟原始輸出記錄。準備模型後停用瀏覽器網路，依固定順序逐一執行，每個案例一個呼叫。一次全套執行使用同一已載入模型，單次分析狀態由 Provider 建立。每次呼叫以 `performance.now()` 記錄 Provider 的輸入處理、生成、驗證及 Worker 往返時間。模型下載、PNG 解碼和建立 RGBA 像素緩衝另行排除。中位數及第 95 百分位數按 nearest-rank 計算。
+Serve a standalone Vite-built harness over loopback. It calls the production `LfmBrowserProvider` and native ONNX Runtime WebGPU engine. The harness reads only synthetic cases from the repository and explicitly enables raw output capture. After preparing the model, disable browser networking and run the cases in fixed order, one call per case. The suite shares the loaded model, and the provider creates separate analysis state for each call. Use `performance.now()` around each provider call to measure input processing, generation, validation, and the worker round trip. Exclude model download, PNG decoding, and RGBA buffer creation. Calculate the median and 95th percentile by the nearest-rank method.
 
-結果檔保存每個案例的原始回應、驗證後的標註、解析狀態、時間、執行環境、模型 revision，以及輸入和執行程式的 SHA-256。若瀏覽器無法回報 GPU 記憶體，存 `null` 並註明來源限制。提交前以結果重新計算報告，報告連到對應原始檔。
+Results keep the raw response, valid annotations, parse status, latency, environment, model revision, and SHA-256 hashes for inputs and runner files. If the browser cannot report GPU memory, record `null` and give the reason. Recompute the report from the result file before committing it, and link to the raw run.

@@ -1,3 +1,4 @@
+import { ModelError } from './errors';
 import { TEXT_MASK, type TextInput } from '@veilmetry/privacy-core';
 import { completeAnnotationArray } from './annotations';
 
@@ -16,7 +17,7 @@ export function decodeRefinement(output: string): TextInput {
     try {
       result = JSON.parse(complete);
     } catch {
-      throw new Error('模型回傳的潤飾格式無效。');
+      throw new ModelError('refinement-output-invalid');
     }
     if (Array.isArray(result) && result.length === 1) {
       const row: unknown = result[0];
@@ -25,5 +26,5 @@ export function decodeRefinement(output: string): TextInput {
       }
     }
   }
-  throw new Error('模型未回傳完整的潤飾文字。');
+  throw new ModelError('refinement-output-incomplete');
 }

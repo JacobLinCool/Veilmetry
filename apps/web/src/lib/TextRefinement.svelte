@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useI18n } from '#lib/i18n/index.js';
   import { onDestroy } from 'svelte';
   import { ArrowDownToLine, ChevronRight, Copy, Share2 } from '@lucide/svelte';
   import {
@@ -8,7 +9,7 @@
   import { canCopyOutput, canShareOutput, copyOutput, downloadOutput, shareOutput, type VerifiedOutput } from '#lib/browser-adapters.ts';
   import { describeModelProgress, type ModelController } from '#lib/model/controller.svelte.ts';
   import { findRefinementRisks } from '#lib/refinement-review.ts';
-  import { categoryLabels } from '#lib/workbench.ts';
+  import { categoryLabel } from '#lib/workbench.ts';
 
   let { source, plan, redacted, annotations, model }: {
     source: TextInput;
@@ -18,10 +19,12 @@
     model: ModelController;
   } = $props();
 
+  const i18n = useI18n();
+  const { t } = i18n;
   let working = $state<'refine' | 'review'>();
   let candidate = $state.raw<{ text: TextInput; report: LfmAnalysisReport }>();
   let accepted = $state.raw<VerifiedOutput>();
-  let message = $state('');
+  let message = $state<string>();
   let request = 0;
 
   const findings = $derived(candidate ? findRefinementRisks(source, plan, redacted, annotations, candidate.text, candidate.report.annotations) : []);
@@ -36,27 +39,27 @@
     const token = ++request;
     candidate = undefined;
     accepted = undefined;
-    message = '';
+    message = undefined;
     working = 'refine';
     try {
       let verified;
       try { verified = verifyRedactedText(source, plan, redacted); }
       catch {
-        message = '請檢查同樣的敏感字詞是否還出現在別處，再試一次。';
+        message = 'refinement.repeatedSensitive';
         return;
       }
       const output = await model.refineRedacted(verified);
       if (token !== request) return;
       const review = reviewTextRefinement(source, plan, verified, output);
       if (!review.accepted) {
-        message = review.reason === 'mask-count' ? '潤飾改動了遮蔽符號，請使用原本的遮蔽結果。' : '潤飾結果出現被遮蔽的字詞，請使用原本的遮蔽結果。';
+        message = review.reason === 'mask-count' ? 'refinement.changedMasks' : 'refinement.disclosed';
         return;
       }
       working = 'review';
       const report = await model.analyze(output);
       if (token === request) candidate = { text: output, report };
     } catch {
-      if (token === request) message = '潤飾未完成，可以重試或使用原本的遮蔽結果。';
+      if (token === request) message = 'refinement.failed';
     } finally {
       if (token === request) working = undefined;
     }
@@ -66,7 +69,7 @@
     request += 1;
     model.cancel();
     working = undefined;
-    message = '已取消潤飾。';
+    message = 'refinement.cancelled';
   }
 
   function accept() {
@@ -81,50 +84,50 @@
       if (action === 'copy') await copyOutput(accepted);
       else if (action === 'download') downloadOutput(accepted);
       else if (!await shareOutput(accepted)) return;
-      message = '已輸出潤飾版。';
-    } catch { message = '輸出失敗，可以改用下載。'; }
+      message = 'refinement.delivered';
+    } catch { message = 'refinement.deliveryFailed'; }
   }
 </script>
 
 <details class="refinement" data-testid="text-refinement">
-  <summary><span class="refinement-chevron" aria-hidden="true"><ChevronRight size={15} /></span> 潤飾文字（選用）</summary>
+  <summary><span class="refinement-chevron" aria-hidden="true"><ChevronRight size={15} /></span> {t('refinement.label')}</summary>
   <div class="refinement-body">
     {#if !candidate}
-      <p class="help-text">確認遮蔽結果後，可用這台裝置上的 AI 產生一份潤飾版。</p>
+      <p class="help-text">{t('refinement.help')}</p>
     {/if}
     <div class="refinement-actions">
       <button type="button" class="button bordered" data-testid="refine-start" disabled={!!working || model.busy || model.state !== 'ready'} onclick={start}>
-        {candidate ? '重新潤飾' : '確認並開始潤飾'}
+        {candidate ? t('refinement.restart') : t('refinement.start')}
       </button>
-      {#if working}<button type="button" class="button" data-testid="refine-cancel" onclick={cancel}>取消</button>{/if}
+      {#if working}<button type="button" class="button" data-testid="refine-cancel" onclick={cancel}>{t('common.cancel')}</button>{/if}
     </div>
-    {#if !working && model.state !== 'ready'}<p class="help-text">先到模型面板下載或載入模型，即可開始潤飾。</p>{/if}
+    {#if !working && model.state !== 'ready'}<p class="help-text">{t('refinement.prepare')}</p>{/if}
     <p class="help-text" role="status" data-testid="refine-status" data-state={working ?? (candidate ? candidate.report.status : message ? 'notice' : 'idle')}>
-      {working === 'review' ? '正在檢查潤飾後的文字。' : working ? describeModelProgress(model.phase, 'refine') : message}
+      {working === 'review' ? t('refinement.reviewing') : working ? describeModelProgress(i18n, model.phase, 'refine') : message ? t(message) : ''}
     </p>
     {#if candidate}
-      <h2 class="section-title">潤飾後的文字</h2>
+      <h2 class="section-title">{t('refinement.result')}</h2>
       <pre class="refinement-output" data-testid="refined-text">{candidate.text.text}</pre>
       {#if candidate.report.status === 'incomplete'}
-        <p class="help-text">AI 複查未完成，請仔細核對潤飾前後的文字。</p>
+        <p class="help-text">{t('refinement.incomplete')}</p>
       {/if}
       {#if findings.length}
-        <h3 class="section-title">可能需要再遮蔽</h3>
+        <h3 class="section-title">{t('refinement.moreRedactions')}</h3>
         <ul class="refinement-findings" data-testid="refine-findings">
           {#each findings as finding}
-            <li><strong>{finding.text}</strong> · {finding.categories.map((category) => categoryLabels[category]).join('、')}{finding.introduced ? ' · 潤飾時新增' : ''}</li>
+            <li><strong>{finding.text}</strong> · {finding.categories.map((category) => categoryLabel(t, category)).join(t('common.listSeparator'))}{finding.introduced ? ` · ${t('refinement.added')}` : ''}</li>
           {/each}
         </ul>
       {:else if candidate.report.status === 'complete'}
-        <p class="help-text">這次 AI 複查未發現新的敏感內容。輸出前請再核對一次。</p>
+        <p class="help-text">{t('refinement.complete')}</p>
       {/if}
       <div class="refinement-actions">
         {#if accepted}
-          {#if canCopyOutput('text')}<button class="button bordered" type="button" onclick={() => deliver('copy')}><Copy size={15} /> 複製潤飾版</button>{/if}
-          <button class="button bordered" type="button" data-testid="export-refined" onclick={() => deliver('download')}><ArrowDownToLine size={15} /> 下載潤飾版</button>
-          {#if canShareOutput(accepted)}<button class="button bordered" type="button" onclick={() => deliver('share')}><Share2 size={15} /> 分享潤飾版</button>{/if}
+          {#if canCopyOutput('text')}<button class="button bordered" type="button" onclick={() => deliver('copy')}><Copy size={15} /> {t('refinement.copy')}</button>{/if}
+          <button class="button bordered" type="button" data-testid="export-refined" onclick={() => deliver('download')}><ArrowDownToLine size={15} /> {t('refinement.download')}</button>
+          {#if canShareOutput(accepted)}<button class="button bordered" type="button" onclick={() => deliver('share')}><Share2 size={15} /> {t('refinement.share')}</button>{/if}
         {:else}
-          <button class="button bordered" type="button" data-testid="refine-accept" onclick={accept}>確認這份潤飾版</button>
+          <button class="button bordered" type="button" data-testid="refine-accept" onclick={accept}>{t('refinement.accept')}</button>
         {/if}
       </div>
     {/if}

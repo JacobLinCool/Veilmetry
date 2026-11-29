@@ -1,39 +1,44 @@
-# 發布與隱私檢查
+# Release and privacy audit
 
-## 靜態部署
+## Static deployment
 
-根路徑執行 `pnpm build`，將 `apps/web/build` 原樣發布至 HTTPS 靜態主機。子路徑在建置前設定 `VEILMETRY_BASE_PATH`，例如 `/Veilmetry`。根目錄的 `wrangler.toml` 與發布目錄的 `_headers` 示範自訂回應標頭。現有 ONNX Runtime Wasm 為 26,781,914 bytes，超過 Cloudflare Workers 靜態資產預設的 25 MiB 單檔上限。選擇可提供等效標頭且能容納該檔案的主機。 [Cloudflare 回應標頭](https://developers.cloudflare.com/workers/static-assets/headers/) · [靜態資產限制](https://developers.cloudflare.com/workers/platform/limits/#static-assets)
+For self-hosting, set `VEILMETRY_SITE_ORIGIN` to your public HTTPS origin, run `pnpm build`, and deploy `apps/web/build` as-is. Set `VEILMETRY_BASE_PATH` if the app lives under a subpath such as `/Veilmetry`. The root `wrangler.toml` and the published `_headers` demonstrate custom response headers. The current ONNX Runtime Wasm is 26,781,914 bytes, above the default Cloudflare Workers static asset limit of 25 MiB per file. Choose a host that can serve the file and set equivalent headers. [Cloudflare response headers](https://developers.cloudflare.com/workers/static-assets/headers/) · [Static asset limits](https://developers.cloudflare.com/workers/platform/limits/#static-assets)
 
-GitHub Pages 請在倉庫設定選擇 GitHub Actions，再執行 **Release to GitHub Pages**。流程使用 Pages 回報的 `base_path`，先驗證靜態產物再發布到 `github-pages` 環境。CI 在 push 和 pull request 執行。實機 WebGPU 測試另外在支援的裝置上執行。 [Pages 工作流程](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+For GitHub Pages, choose GitHub Actions as the source in the repository settings and run **Release to GitHub Pages**. The workflow uses the `origin` and `base_path` reported by Pages and validates the static output before deploying to the `github-pages` environment. CI runs on pushes and pull requests. Real WebGPU tests run separately on a supported device. [Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
-### GitHub Pages 公開站
+### Public GitHub Pages site
 
-[公開網站](https://jacoblincool.github.io/Veilmetry/) 使用 HTTPS 與 `/Veilmetry/` 子路徑。GitHub Pages 的來源是 GitHub Actions。CI 驗證程式碼，部署由 **Release to GitHub Pages** 手動觸發。 [主分支 CI](https://github.com/JacobLinCool/Veilmetry/actions/workflows/ci.yml) · [Pages 部署紀錄](https://github.com/JacobLinCool/Veilmetry/actions/workflows/pages.yml)
+The public site uses HTTPS and the `/Veilmetry/` subpath. GitHub Pages uses GitHub Actions as its source. CI checks the code, and **Release to GitHub Pages** is triggered manually. [Public site](https://jacoblincool.github.io/Veilmetry/) · [Main branch CI](https://github.com/JacobLinCool/Veilmetry/actions/workflows/ci.yml) · [Pages deployment history](https://github.com/JacobLinCool/Veilmetry/actions/workflows/pages.yml)
 
-2026 年 11 月 29 日在 Chrome 實測，公開站的 JS、CSS、Manifest、圖示、Service Worker、模型 Worker 與 `application/wasm` 都從 `/Veilmetry/` 取得，檢查的回應皆為 HTTP 200。Service Worker 的 scope 為 `/Veilmetry/`。安裝離線快取後，斷網重開與手動遮蔽均通過。
+On November 29, 2026, Chrome fetched the public site's JS, CSS, manifest, icons, service worker, model worker, and `application/wasm` under `/Veilmetry/`. All checked responses returned HTTP 200. The service worker scope was `/Veilmetry/`. After the offline cache was installed, reopening the app and redacting by hand worked offline.
 
-模型從空快取起下載。正式站的模型 Worker 成功從 Hugging Face 與 `us.aws.cdn.hf.co` 取得固定版次的 11 個檔案，共 1,559,906,417 bytes，通過 SHA-256 驗證並載入。斷網重開後，Worker 重新驗證 OPFS 快取並完成一張合成斜字圖片的 OCR、分析及不透明像素遮蔽。首次下載需要連線，後續可在支援 WebGPU FP16 的裝置離線載入。
+Starting from an empty cache, the production model worker downloaded 11 pinned files from Hugging Face and `us.aws.cdn.hf.co`, totaling 1,559,906,417 bytes. It verified each SHA-256 and loaded the models. After reopening offline, the worker reverified the OPFS cache and performed OCR, analysis, and opaque pixel redaction on a synthetic image with tilted text. The first download requires a connection. Later loads can run offline on devices with WebGPU FP16 support.
 
+### Localized pages and link previews
 
-## 文件與 Worker 的 CSP
+The build renders an English page at the deployment root and a Traditional Chinese page at `zh-hant/`. Both HTML files include a localized title, description, app manifest, Open Graph and X card metadata, and `WebApplication` structured data. Each page links to itself as canonical and to both versions with `hreflang`. The sitemap lists both variants. The 1200 × 630 preview image uses an absolute HTTPS URL in both pages. Models, workspaces, and the offline cache are shared across languages. [English](https://jacoblincool.github.io/Veilmetry/) · [Traditional Chinese](https://jacoblincool.github.io/Veilmetry/zh-hant/) · [Sitemap](https://jacoblincool.github.io/Veilmetry/sitemap.xml)
 
-| 資源 | 頁面與模型連線範圍 |
+The build includes a `robots.txt` with the sitemap URL. Search crawlers read `robots.txt` at the origin root. A GitHub Pages project hosted under `/Veilmetry/` cannot set the site's root file. Its sitemap is available at the project URL for direct submission. [Robots location rules](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec#file-location-and-range-of-validity)
+
+## Content Security Policy for documents and workers
+
+| Resource | Policy |
 | --- | --- |
-| HTML | SvelteKit 輸出的 CSP `<meta>` 允許同源連線與腳本。自訂標頭主機另外禁止 iframe 嵌入。 |
-| 模型 Worker 腳本 | `_headers` 允許同源 Wasm 與模型專用的 Hugging Face 來源及 CDN，並允許 WebAssembly 編譯。 |
-| Service Worker 腳本 | `_headers` 限制到同源腳本與連線。 |
+| HTML | SvelteKit's CSP `<meta>` allows same-origin connections and scripts. Hosts with custom response headers also block embedding in iframes. |
+| Model worker script | `_headers` allows same-origin Wasm, the model's Hugging Face origins and CDN, and WebAssembly compilation. |
+| Service worker script | `_headers` restricts scripts and connections to the same origin. |
 
-以實際 Chromium 和兩個 loopback origin 驗證。只設定文件 `<meta>` 時，文件探針遭拒絕，而獨立 URL 載入的 Dedicated Worker 與 Service Worker 皆能建立探針請求。公開站的文件也以 `connect-src 'self'` 阻擋了直接向 Hugging Face 發出的探針，模型 Worker 的下載仍成功。GitHub Pages 不套用專案的 `_headers`，兩支 Worker 的實際回應沒有自訂 CSP 標頭。把 `connect-src 'self'` 加到各 Worker 腳本回應後，兩者均遭拒絕。GitHub Pages 上仍依賴已稽核的 Worker 程式碼、HTTPS 及模型檔的固定雜湊。需要瀏覽器強制執行 Worker CSP 時，應使用能設定回應標頭的獨立 origin。路徑共用同一 origin 的 IndexedDB 與 OPFS 權限。 [CSP 整合規格](https://w3c.github.io/webappsec-csp/#initialize-global-object-csp) · [實機探針](../tests/browser/csp-workers.spec.ts)
+Testing in Chromium with two loopback origins showed that a document-only CSP `<meta>` blocked a probe from the page. Dedicated and service workers loaded from separate URLs could still make the probe request. The public site's document also blocked a direct Hugging Face probe with `connect-src 'self'`, while the model worker downloaded the weights successfully. GitHub Pages does not apply the project's `_headers`, so both worker script responses lacked custom CSP headers. Adding `connect-src 'self'` to each worker script response blocked both probes. The GitHub Pages deployment relies on audited worker code, HTTPS, and pinned model hashes. Use a dedicated origin on a host that can set response headers when browser-enforced Worker CSP is required. Paths on the same origin share IndexedDB and OPFS access. [CSP integration specification](https://w3c.github.io/webappsec-csp/#initialize-global-object-csp) · [Browser probe](../tests/browser/csp-workers.spec.ts)
 
-## 對外請求與資料留存
+## External requests and retained data
 
-- 應用程式及 Service Worker 讀取同源資產，模型下載器只使用固定的 Hugging Face `resolve` 路徑與其 CDN。下載用公開 GET，省略憑證與 referrer。站台與 CDN 仍可取得一般傳輸資訊，例如請求 IP、時間及權重檔名。外部文件連結由使用者觸發。正常分析、潤飾及標註驗證在本機執行。
-- 應用程式只回報模型問題代碼與執行階段。合成 Benchmark 需在診斷入口明示 `synthetic: true` 才會保存原始模型回應。它不使用工作區 UI，也不保存一般使用者的原文。
-- 原文及圖片預設留在分頁記憶體。個別 opt-in 原稿以及偏好各自存入 IndexedDB。分享暫存由限時且單次讀取的 inbox 保存。Service Worker 快取含公開資產，OPFS 含固定版次的模型。瀏覽器控制資料驅逐和實體儲存，程式清除操作作用於上述 Veilmetry 所擁有的資料。
-- 最初的 `pnpm audit` 在開發依賴中回報 SvelteKit、`cookie` 和 Vitest 公告。升級到 SvelteKit 3.1.1、Vitest 4.1.12 及相容工具後，2026 年 11 月 28 日的 `pnpm audit --json` 和 `pnpm audit --prod --json` 分別回報 0 項公告。已審閱鎖定檔、執行期請求位置、應用程式記錄和各瀏覽器儲存用途。 [發布驗證](requirements.md)
+- The app and service worker read same-origin assets. The model downloader uses pinned Hugging Face `resolve` paths and the associated CDN. Downloads use public GET requests without credentials or a referrer. The host and CDN can still see ordinary connection data such as the request IP, time, and weight filenames. Users open external documentation links themselves. Normal analysis, refinement, and annotation validation run locally.
+- The app reports model issue codes and execution stages. The benchmark uses a separate diagnostic entry point with an explicit `synthetic: true` setting to capture raw model responses for synthetic inputs. It has no workspace UI integration and does not retain ordinary users' source content.
+- Source text and images stay in tab memory by default. IndexedDB stores separately opted-in sources and preferences. Incoming shares use an expiring, read-once inbox. The service worker cache holds public assets, and OPFS holds pinned model files. The browser controls eviction and physical storage. The app's clear action operates on Veilmetry's own data in these stores.
+- The initial `pnpm audit` reported advisories in the development dependencies SvelteKit, `cookie`, and Vitest. After upgrading to SvelteKit 3.1.1, Vitest 4.1.12, and compatible tools, `pnpm audit --json` and `pnpm audit --prod --json` each reported 0 advisories on November 28, 2026. The release review also covered the lockfile, runtime request locations, app logging, and browser storage. [Release verification](requirements.md)
 
-## 版本切換
+## Version updates
 
-新版 Service Worker 先以新 release key 快取完整的 App Shell 和模型 Worker。已下載的 Wasm 在適用時會從上版快取搬移。新 Wasm 有變更時，已準備模型的裝置會在新版安裝時同步下載。手動編輯的首次安裝跳過大型 Wasm。新版安裝完成後等待舊分頁全部關閉才接管，原本開著的分頁可繼續使用其版本。啟用後只刪除這個部署路徑的舊快取。
+A new service worker caches the full app shell and model worker under a new release key. It copies previously downloaded Wasm from the old cache when applicable. If Wasm changed and a device has already prepared the models, the new installation downloads the updated file. A first installation for manual editing skips the large Wasm file. The new service worker waits for all old tabs to close before taking control, so open tabs can keep using their current release. After activation, it deletes only old caches for this deployment path.
 
-`pnpm test:static` 直接以靜態伺服器提供發布資料夾，測試根路徑或 `VEILMETRY_BASE_PATH` 子路徑、兩種 CSP 回應、舊版分頁、快取更新與離線 Wasm。GitHub Pages 的瀏覽器檢查見上方公開站一節。實體裝置的原生安裝／分享仍需在目標裝置驗證。
+`pnpm test:static` serves the published folder through a static server. It checks the root path or the `VEILMETRY_BASE_PATH` subpath, localized HTML metadata and manifests, both CSP response setups, cache updates, both languages offline, and offline Wasm. The public-site check is described above. Native installation and sharing still need verification on the target devices.

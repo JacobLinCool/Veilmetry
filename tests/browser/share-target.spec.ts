@@ -29,7 +29,7 @@ async function shareStorage(page: Page) {
 }
 
 test('installed worker queues multipart shares offline and consumes them once into session memory', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('start-text')).toBeEnabled();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
@@ -45,7 +45,7 @@ test('installed worker queues multipart shares offline and consumes them once in
     form.set('title', '本機分享測試');
     form.set('text', '收到的文字');
     form.append('images', png, 'shared.png');
-    const response = await fetch('/_share-target', { method: 'POST', body: form, redirect: 'manual' });
+    const response = await fetch('/zh-hant/_share-target', { method: 'POST', body: form, redirect: 'manual' });
     return response.type;
   });
   expect(result).toBe('opaqueredirect');
@@ -63,13 +63,13 @@ test('installed worker queues multipart shares offline and consumes them once in
   expect(image?.size).toBeGreaterThan(8);
 
   // Native share triggers a navigation; a fetch with manual redirect hides the location header.
-  const landing = `/?share=received#share=${receipt.token}`;
+  const landing = `/zh-hant/?share=received#share=${receipt.token}`;
   await page.goto(landing);
   await expect(page.getByTestId('workspace-item').filter({ hasText: 'shared.png' })).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'shared.png' })).toBeVisible();
   await page.getByTestId('workspace-item').filter({ hasText: '本機分享測試' }).click();
   await expect(page.getByTestId('text-input')).toHaveValue('收到的文字');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/zh-hant\/$/);
   expect(await shareStorage(page)).toEqual({ pending: [], saved: 0 });
 
   const replay = await context.newPage();
@@ -85,7 +85,7 @@ test('installed worker queues multipart shares offline and consumes them once in
 });
 
 test('an expired share receipt cannot open its payload', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('start-text')).toBeEnabled();
   const token = await page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -107,7 +107,7 @@ test('an expired share receipt cannot open its payload', async ({ page }) => {
       return token;
     } finally { database.close(); }
   });
-  await page.goto(`/?share=received#share=${token}`);
+  await page.goto(`/zh-hant/?share=received#share=${token}`);
   await expect(page.getByRole('alert')).toContainText('已逾期或已在另一分頁開啟');
   await expect(page.getByTestId('workspace-empty')).toBeVisible();
   await expect(page.getByTestId('workspace-item')).toHaveCount(0);

@@ -10,6 +10,7 @@ const types = {
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.map': 'application/json',
   '.mjs': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 function parseHeadersFile(text) {
@@ -41,9 +42,10 @@ export async function startStaticServer({ directory, basePath = '', applyHeaders
       if (!url.pathname.startsWith(`${basePath}/`)) return response.writeHead(404).end();
       const path = decodeURIComponent(url.pathname.slice(basePath.length));
       if (path === '/_headers') return response.writeHead(404).end();
-      const filename = resolve(root, `.${path === '/' ? '/index.html' : path}`);
+      const filename = resolve(root, `.${path.endsWith('/') ? `${path}index.html` : path}`);
       if (!filename.startsWith(`${root}${sep}`)) return response.writeHead(404).end();
       const file = await stat(filename).catch(() => undefined);
+      if (file?.isDirectory()) return response.writeHead(308, { Location: `${url.pathname}/${url.search}` }).end();
       if (!file?.isFile()) return response.writeHead(404).end();
 
       const headers = Object.assign({

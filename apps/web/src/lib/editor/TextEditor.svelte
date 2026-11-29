@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useI18n } from '#lib/i18n/index.js';
   import { validateRegion, type TextSpan } from '@veilmetry/privacy-core';
   import type { EditorRegion } from './types';
 
@@ -14,6 +15,7 @@
     onActivate(id: string): void;
   }
 
+  const { t } = useI18n();
   let { value, mode, regions, masks = [], selectedId, selectedSpan, onInput, onSelection, onActivate }: Props = $props();
   let editSurface: HTMLElement | undefined = $state();
 
@@ -80,8 +82,8 @@
   <textarea
     class="document source"
     data-testid="text-input"
-    aria-label="原始文字"
-    placeholder="輸入或貼上要保護的文字…"
+    aria-label={t('text.original')}
+    placeholder={t('text.placeholder')}
     spellcheck="false"
     autocorrect="off"
     autocomplete="off"
@@ -91,7 +93,7 @@
   ></textarea>
 {:else}
   <div class="document edit" data-testid="text-edit-surface">
-    <div class="document-text" bind:this={editSurface}>{#each segments as chunk (chunk.start)}{@const { match, masked } = chunk}{#if match}{@const status = masked ? '輸出時遮蔽' : '輸出時保留'}<span
+    <div class="document-text" bind:this={editSurface}>{#each segments as chunk (chunk.start)}{@const { match, masked } = chunk}{#if match}{@const status = masked ? t('common.outputMasked') : t('common.outputKept')}<span
       class="region"
       class:masked
       class:current={match.id === selectedId}
@@ -99,14 +101,14 @@
       tabindex={chunk.first ? 0 : -1}
       title={status}
       aria-pressed={match.id === selectedId}
-      aria-label={`${value.slice(chunk.start, chunk.end)}，${match.origin === 'annotation' ? 'AI 建議' : '手動調整'}，${status}`}
+      aria-label={t('text.regionDescription', { text: value.slice(chunk.start, chunk.end), source: t(match.origin === 'annotation' ? 'common.aiSuggestion' : 'common.manualAdjustment'), status })}
       data-testid="text-region"
       data-region-id={match.id}
       data-mask-state={masked ? 'masked' : 'revealed'}
       onclick={(event) => activate(event, match.id)}
       onkeydown={(event) => activateWithKey(event, match.id)}
     >{value.slice(chunk.start, chunk.end)}</span>{:else}<span class:masked class:selection={selectedSpan && selectedSpan.start <= chunk.start && chunk.end <= selectedSpan.end}>{value.slice(chunk.start, chunk.end)}</span>{/if}{/each}</div>
-    {#if !value}<p class="empty">按「修改原文」輸入或貼上文字。</p>{/if}
+    {#if !value}<p class="empty">{t('text.empty')}</p>{/if}
   </div>
 {/if}
 

@@ -6,7 +6,7 @@ const tiltedRegion: ImageQuad = {
 };
 
 async function seedReviewedImage(page: Page, savedRegion: ImageRegion = tiltedRegion) {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('start-image')).toBeEnabled();
   await page.evaluate(async (region) => {
     const canvas = document.createElement('canvas');

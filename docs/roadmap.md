@@ -1,16 +1,16 @@
 # Roadmap
 
-## 發布候選版
+## Release candidate
 
-維持確定性遮蔽、手動覆寫、同一份預覽與匯出資料。模型建議使用已驗證的座標和級別，部分分析對使用者明示。保留完全手動的編輯流程。 [需求、驗證與限制](requirements.md)
+Keep redaction deterministic, preserve manual overrides, and use the same content for preview and export. Validate the coordinates and levels in model suggestions, report incomplete analyses, and keep the complete manual workflow available. [Requirements, verification, and limits](requirements.md)
 
-## 下一版驗證
+## Next verification work
 
-- 在實體 Android、iOS 和桌面環境測試原生安裝及分享選擇器，並逐項記錄瀏覽器、版本和可用功能。
-- 擴充合成 Benchmark 的中英文格式變體、圖文比例和嵌入指令。另尋授權可核對的真人臉及地標照片，以獨立標籤報告該資料的結果。
-- 評估實驗潤飾的語意保留率、人工接受率和防洩漏拒絕率。保留原始遮蔽的固定輸出流程。
+- Test native installation and system share pickers on physical Android, iOS, and desktop devices. Record the browser, version, and available features for each.
+- Expand the synthetic benchmark with more Chinese and English formats, text and image mixes, and embedded instructions. Find photos of real faces and landmarks with verifiable licensing and report their results separately.
+- Evaluate experimental refinement for meaning preservation, user acceptance, and the rate at which hidden-text checks reject candidates. Keep the standard redacted output independent of refinement.
 
-## 研究方向
+## Research directions
 
-- 使用 `PrivacyAnnotation` 座標和起遮級標註建立非生成式的 ordinal 模型。測試集按資料模板與圖片來源分組，避免合成變體出現在訓練和測試兩邊。 [資料卡](../benchmark/DATASET.md)
-- 描述聯合分析及量化的參考人口、威脅模型和資料需求，讓每項估計都有可核對的適用範圍。先使用保留的 Core 介面，待實測後再考慮產品功能。
+- Use `PrivacyAnnotation` coordinates and redaction thresholds to train a non-generative ordinal model. Group held-out data by template and image source to keep synthetic variants from appearing on both sides of the train/test split. [Dataset card](../benchmark/DATASET.md)
+- Define the reference populations, threat models, and data requirements for joint analysis and quantification so every estimate has a verifiable scope. Start with the reserved Core interfaces and evaluate them before considering product support.

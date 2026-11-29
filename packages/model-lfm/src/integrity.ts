@@ -1,12 +1,13 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
+import { ModelError } from './errors';
 
 export interface AssetIntegrity {
   readonly bytes: number;
   readonly sha256: string;
 }
 
-class AssetIntegrityError extends Error {}
+class AssetIntegrityError extends ModelError {}
 
 export function verifyAssetStream(
   expected: AssetIntegrity,
@@ -18,15 +19,15 @@ export function verifyAssetStream(
   return new TransformStream({
     transform(chunk, controller) {
       received += chunk.byteLength;
-      if (received > expected.bytes) throw new AssetIntegrityError(`模型檔案 ${name} 超過預期大小。`);
+      if (received > expected.bytes) throw new AssetIntegrityError('asset-size-exceeded', { file: name });
       digest.update(chunk);
       onProgress(received);
       controller.enqueue(chunk);
     },
     flush() {
-      if (received !== expected.bytes) throw new AssetIntegrityError(`模型檔案 ${name} 下載不完整。`);
+      if (received !== expected.bytes) throw new AssetIntegrityError('asset-download-incomplete', { file: name });
       if (bytesToHex(digest.digest()) !== expected.sha256) {
-        throw new AssetIntegrityError(`模型檔案 ${name} 的 SHA-256 驗證失敗。`);
+        throw new AssetIntegrityError('asset-integrity-failed', { file: name });
       }
     },
   });

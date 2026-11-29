@@ -1,6 +1,7 @@
 import type { ModelProgress } from './protocol';
 import { matchesAsset, verifyAssetStream, type AssetIntegrity } from './integrity';
 import { OCR_ASSETS } from './ocr/assets';
+import { ModelError } from './errors';
 
 export const MODEL_ID = 'LiquidAI/LFM3-VL-2B-ONNX';
 export const MODEL_REVISION = '66c9ffac70c3d986fe762cb59fb82372c58e97a9';
@@ -92,9 +93,9 @@ export async function readModelStorage(): Promise<ModelStorage> {
 }
 
 export async function clearModelCache(): Promise<void> {
-  if (!supportsModelStorage()) throw new Error('此瀏覽器無法管理本機模型檔案。');
+  if (!supportsModelStorage()) throw new ModelError('storage-unavailable');
   await navigator.locks.request(CACHE_LOCK, { ifAvailable: true }, async (lock) => {
-    if (!lock) throw new Error('模型快取正在使用。請關閉其他使用模型的分頁後再試。');
+    if (!lock) throw new ModelError('cache-in-use');
     const root = await navigator.storage.getDirectory();
     try {
       await root.removeEntry(CACHE_DIRECTORY, { recursive: true });
@@ -150,9 +151,11 @@ export async function prepareModelAssets(report: (progress: ModelProgress) => vo
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
         cache: 'no-store',
+      }).catch(() => {
+        throw new ModelError('asset-download-failed', { file: name });
       });
       if (!response.ok || !response.body) {
-        throw new Error(`無法下載模型檔案 ${name}（HTTP ${response.status}）。`);
+        throw new ModelError('asset-download-failed', { file: name, status: response.status });
       }
       const handle = await cache.getFileHandle(name, { create: true });
       const target = await handle.createWritable();

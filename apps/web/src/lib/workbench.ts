@@ -1,16 +1,23 @@
 import { DISCLOSURE_LEVELS, PRIVACY_CATEGORIES, type DisclosureLevel, type PrivacyCategory, type PrivacyPolicy, type Region } from '@veilmetry/privacy-core';
 
-export const categoryLabels = {
-  identity: '身分',
-  location: '地點',
-  time: '時間',
-} satisfies Record<PrivacyCategory, string>;
+import type { I18n, Translator } from './i18n';
+import type { StoredWorkspaceItem } from './platform/workspace';
 
-export const levelLabels = {
-  identity: ['完整身分', '間接身分線索', '一般身分特徵', '僅保留概括描述', '完全隱藏'],
-  location: ['完整地址', '街道', '城市', '國家', '完全隱藏'],
-  time: ['精確時間', '日期', '月份', '年份', '完全隱藏'],
-} satisfies Record<PrivacyCategory, Readonly<Record<DisclosureLevel, string>>>;
+export function categoryLabel(t: Translator, category: PrivacyCategory): string {
+  return t(`category.${category}`);
+}
+
+export function levelLabel(t: Translator, category: PrivacyCategory, level: DisclosureLevel): string {
+  return t(`level.${category}.${level}`);
+}
+
+export function workspaceTitle({ t }: I18n, { title, generatedTitle }: StoredWorkspaceItem): string {
+  if (!generatedTitle) return title;
+  const key = `workspace.title.${generatedTitle.kind}`;
+  return t(key, generatedTitle.kind === 'clipboard-image'
+    ? { count: generatedTitle.count, extension: generatedTitle.extension }
+    : undefined);
+}
 
 export type PrivacyProfile = { id: string; name: string; policy: PrivacyPolicy };
 
@@ -24,13 +31,12 @@ export function equalPolicies(a: PrivacyPolicy, b: PrivacyPolicy): boolean {
 
 export const maxDisclosureLevel = DISCLOSURE_LEVELS.at(-1)!;
 
-export const exampleText = '林小雨將於 2026 年 11 月 28 日 14:30 前往臺灣臺北市青松測試路 314 號。聯絡電話是 02-0000-0147，帳號為 @xiaoyu_demo。';
-
-export function describeRegion(region: Region): string {
-  if (region.kind === 'text') return `文字 ${region.start}–${region.end}`;
+export function describeRegion({ t, formatNumber }: I18n, region: Region): string {
+  if (region.kind === 'text') return t('editor.textCoordinates', { start: region.start, end: region.end });
   if (region.kind === 'image-quad') {
-    const corners = region.points.map(({ x, y }) => `(${Number(x.toFixed(2))}, ${Number(y.toFixed(2))})`);
-    return `四角範圍 · ${corners.join(' ')}`;
+    const number = (value: number): string => formatNumber(value, { maximumFractionDigits: 2 });
+    const corners = region.points.map(({ x, y }) => t('editor.coordinatePair', { x: number(x), y: number(y) }));
+    return t('editor.quadCoordinates', { points: corners.join(' ') });
   }
-  return `(${region.x}, ${region.y}) · ${region.width} × ${region.height} px`;
+  return t('editor.boxCoordinates', { x: region.x, y: region.y, width: region.width, height: region.height });
 }

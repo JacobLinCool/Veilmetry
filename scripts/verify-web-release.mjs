@@ -6,6 +6,8 @@ import { chromium, expect } from '@playwright/test';
 import { startStaticServer } from './serve-web.mjs';
 
 const basePath = process.env.VEILMETRY_BASE_PATH ?? '';
+const origin = new URL(process.env.VEILMETRY_SITE_ORIGIN ?? 'https://jacoblincool.github.io').origin;
+const publicUrl = (path) => `${origin}${basePath}/${path}`;
 const temporary = await mkdtemp(join(tmpdir(), 'veilmetry-release-'));
 const directory = join(temporary, 'static');
 await cp('apps/web/build', directory, { recursive: true });
@@ -13,10 +15,61 @@ const deployed = await startStaticServer({ directory, basePath, applyHeaders: fa
 const withHeaders = await startStaticServer({ directory, basePath });
 let browser;
 try {
-  const manifest = await fetch(new URL('manifest.webmanifest', deployed.url)).then((response) => response.json());
-  assert.equal(manifest.display, 'standalone');
-  assert.equal(new URL(manifest.start_url, deployed.url).href, deployed.url);
-  assert.equal(new URL(manifest.share_target.action, deployed.url).pathname, `${basePath}/_share-target`);
+  const locales = [{ path: '', tag: 'en' }, { path: 'zh-hant/', tag: 'zh-Hant' }];
+  const localizedPages = [];
+  for (const { path, tag } of locales) {
+    const manifestResponse = await fetch(new URL(`${path}manifest.webmanifest`, deployed.url));
+    assert.equal(manifestResponse.headers.get('content-type'), 'application/manifest+json');
+    const manifest = await manifestResponse.json();
+    assert.equal(manifest.display, 'standalone');
+    assert.equal(manifest.lang, tag);
+    assert.equal(manifest.id, `${basePath}/`);
+    assert.equal(manifest.scope, `${basePath}/`);
+    assert.equal(new URL(manifest.start_url, deployed.url).href, new URL(path, deployed.url).href);
+    assert.equal(manifest.share_target.action, `${basePath}/${path}_share-target`);
+
+    const shell = await fetch(new URL(path, deployed.url));
+    assert.equal(shell.status, 200);
+    const html = await shell.text();
+    assert.ok(html.includes(`<html lang="${tag}">`));
+    assert.ok(html.includes(`rel="manifest" href="${basePath}/${path}manifest.webmanifest"`));
+    assert.ok(html.includes(`rel="canonical" href="${publicUrl(path)}"`));
+    for (const alternate of [...locales, { path: '', tag: 'x-default' }]) {
+      assert.ok(html.includes(`hreflang="${alternate.tag}" href="${publicUrl(alternate.path)}"`));
+    }
+    assert.ok(html.includes(`property="og:url" content="${publicUrl(path)}"`));
+    assert.ok(html.includes(`property="og:image" content="${publicUrl('social-preview.png')}"`));
+    assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
+    assert.ok(html.includes(`name="twitter:image" content="${publicUrl('social-preview.png')}"`));
+    const structuredData = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? 'null');
+    assert.equal(structuredData?.inLanguage, tag);
+    assert.equal(structuredData?.url, publicUrl(path));
+    localizedPages.push({
+      title: html.match(/<title>([^<]+)<\/title>/)?.[1],
+      description: html.match(/name="description" content="([^"]+)"/)?.[1],
+      manifestName: manifest.name,
+    });
+  }
+  for (const key of ['title', 'description', 'manifestName']) {
+    assert.ok(localizedPages.every((localized) => localized[key]), `missing localized ${key}`);
+    assert.notEqual(localizedPages[0][key], localizedPages[1][key]);
+  }
+  const robots = await fetch(new URL('robots.txt', deployed.url)).then((response) => response.text());
+  assert.ok(robots.includes(`Sitemap: ${publicUrl('sitemap.xml')}`));
+  const sitemap = await fetch(new URL('sitemap.xml', deployed.url));
+  assert.match(sitemap.headers.get('content-type'), /^application\/xml/);
+  const xml = await sitemap.text();
+  for (const { path, tag } of locales) {
+    assert.ok(xml.includes(`<loc>${publicUrl(path)}</loc>`));
+    const alternate = `hreflang="${tag}" href="${publicUrl(path)}"`;
+    assert.equal(xml.split(alternate).length, locales.length + 1);
+  }
+  const preview = await fetch(new URL('social-preview.png', deployed.url));
+  assert.equal(preview.headers.get('content-type'), 'image/png');
+  const png = Buffer.from(await preview.arrayBuffer());
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+
   const runtime = await fetch(new URL('model-runtime.json', deployed.url)).then((response) => response.json());
   for (const [path, expected] of [
     ['service-worker.js', "connect-src 'self'"],
@@ -83,6 +136,16 @@ try {
   await expect(offline.getByTestId('start-text')).toBeVisible();
   await expect(offline.getByTestId('text-input')).toHaveCount(0);
   await expect(offline.getByTestId('workspace-item')).toHaveCount(0);
+  for (const { path, tag } of locales) {
+    await offline.goto(new URL(path, deployed.url).href);
+    await expect(offline.locator('html')).toHaveAttribute('lang', tag);
+    await expect(offline.getByTestId('offline-state')).toBeVisible();
+    const manifestLang = await offline.evaluate(async (relative) => {
+      const response = await fetch(relative);
+      return (await response.json()).lang;
+    }, new URL(`${path}manifest.webmanifest`, deployed.url).href);
+    assert.equal(manifestLang, tag);
+  }
   await expect.poll(() => offline.evaluate(async (prefix) => (await caches.keys()).filter((key) => key.startsWith(prefix)), `veilmetry-app:${basePath}:`))
     .toEqual([`veilmetry-app:${basePath}:${nextVersion}`]);
   const restored = await offline.evaluate(async (url) => {
@@ -91,7 +154,7 @@ try {
   }, modelFile);
   assert.equal(restored, true);
   await context.close();
-  console.log(`Static release passed at ${basePath || '/'}: header profiles, manual workflow, waiting update, offline shell and retained Wasm.`);
+  console.log(`Static release passed at ${basePath || '/'}: localized metadata and manifests, header profiles, manual workflow, waiting update, offline shells and retained Wasm.`);
 } finally {
   await browser?.close();
   await Promise.all([deployed, withHeaders].map(({ server }) => new Promise((done) => server.close(done))));

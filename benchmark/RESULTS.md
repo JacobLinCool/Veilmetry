@@ -1,38 +1,38 @@
-# Privacy Benchmark 實測報告
+# Privacy benchmark results
 
-模型在 22 個合成圖文案例上回傳結果，其中 2 筆影像回應只有部分標註通過驗證。兩者保留了 3 筆和 4 筆可驗證的標註。合法輸出的內容仍有漏遮及過遮，尤其是地址或時間的分級、嵌入指令、以及對無敏感資料的誤判。此結果支持將標註流程定位為人工校對前的建議。 [原始 WebGPU 結果](results/webgpu-release-2026-11-28.json) · [重新計算的統計](results/webgpu-release-2026-11-28-summary.json)
+The model returned responses for all 22 synthetic text and image cases. Two image responses passed validation only in part and retained 3 and 4 annotations, respectively. Valid responses still missed or over-redacted details, especially when assigning address and time levels, handling embedded instructions, or processing content with no sensitive information. These results support using model annotations as suggestions for human review. [Raw WebGPU run](results/webgpu-release-2026-11-28.json) · [Recomputed summary](results/webgpu-release-2026-11-28-summary.json)
 
-## 區域定位與級別
+## Region location and thresholds
 
-| 模態與配對 | TP | FP | FN | Precision | Recall | F1 | 已配對起遮級正確率 | 已配對起遮級 MAE |
+| Modality and match rule | TP | FP | FN | Precision | Recall | F1 | Exact threshold among matches | Threshold MAE among matches |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 文字，範圍完全相同 | 9 | 9 | 19 | 50.0% | 32.1% | 0.391 | 5/9 | 0.67 級 |
-| 文字，IoU ≥ 0.50 | 13 | 5 | 15 | 72.2% | 46.4% | 0.565 | 7/13 | 0.62 級 |
-| 影像，IoU ≥ 0.50 | 11 | 14 | 14 | 44.0% | 44.0% | 0.440 | 5/11 | 0.55 級 |
+| Text, exact span | 9 | 9 | 19 | 50.0% | 32.1% | 0.391 | 5/9 | 0.67 levels |
+| Text, IoU ≥ 0.50 | 13 | 5 | 15 | 72.2% | 46.4% | 0.565 | 7/13 | 0.62 levels |
+| Image, IoU ≥ 0.50 | 11 | 14 | 14 | 44.0% | 44.0% | 0.440 | 5/11 | 0.55 levels |
 
-Precision 表示預測標註中有配對的比例，Recall 表示標準標註中有配對的比例，兩者皆以 100% 為最佳。F1 是 0–1 的調和平均，越高越好。MAE 是已配對標註的起遮級平均絕對差，最佳值為 0 級。表格對應 [計分規則](PROTOCOL.md#區域配對與品質指標) 與統計檔的 `byModality`。
+Precision is the share of predicted annotations that match. Recall is the share of reference annotations that match. Both are best at 100%. F1 is their harmonic mean on a 0–1 scale, with higher scores better. MAE is the mean absolute difference in redaction thresholds among matches and is best at 0 levels. The table follows the scoring rules and the summary's `byModality` breakdown. [Scoring rules](PROTOCOL.md#region-matching-and-quality-metrics) · [Run summary](results/webgpu-release-2026-11-28-summary.json)
 
-文字地址的 8 個級別片段均未完全配對。英文案例 `t03` 的模型把門牌和街道合成一筆，城市和國家合成另一筆。這樣可遮住完整地址，卻無法正確保留應依級別揭露的部分。在含中文與英文的合成行事曆 `i06`，時間類的 4 筆標準框沒有一筆達成主配對。 [逐案統計](results/webgpu-release-2026-11-28-summary.json) · [文字及影像原始輸出](results/webgpu-release-2026-11-28.json)
+None of the 8 text address spans matched exactly. In English case `t03`, the model combined the street number and street in one annotation and the city and country in another. That covers the full address but can hide details that a level should keep. In the bilingual synthetic calendar `i06`, none of the 4 Time reference boxes met the primary matching rule. [Per-case summary](results/webgpu-release-2026-11-28-summary.json) · [Raw text and image responses](results/webgpu-release-2026-11-28.json)
 
-## 漏遮與過遮
+## Leakage and over-redaction
 
-| 政策 | 文字漏遮 | 文字過遮 | 影像漏遮 | 影像過遮 |
+| Policy | Text leakage | Text over-redaction | Image leakage | Image over-redaction |
 | --- | ---: | ---: | ---: | ---: |
-| 三類 Level 0 | — | 0.00% | — | 0.00% |
-| 三類 Level 1 | 15.00% | 28.23% | 34.74% | 17.36% |
-| 三類 Level 2 | 14.77% | 25.99% | 6.26% | 16.15% |
-| 三類 Level 3 | 12.94% | 25.87% | 6.56% | 13.33% |
-| 三類 Level 4 | 5.35% | 26.44% | 7.51% | 13.22% |
-| 預設 4 / 2 / 2 | 14.77% | 25.99% | 6.26% | 16.15% |
+| All categories at Level 0 | — | 0.00% | — | 0.00% |
+| All categories at Level 1 | 15.00% | 28.23% | 34.74% | 17.36% |
+| All categories at Level 2 | 14.77% | 25.99% | 6.26% | 16.15% |
+| All categories at Level 3 | 12.94% | 25.87% | 6.56% | 13.33% |
+| All categories at Level 4 | 5.35% | 26.44% | 7.51% | 13.22% |
+| Default 4 / 2 / 2 | 14.77% | 25.99% | 6.26% | 16.15% |
 
-百分比越低越好。文字漏遮以應遮蔽的 UTF-16 code unit 為分母，圖片用應遮蔽像素數。過遮以各自應保留的單位為分母。Level 0 沒有應遮蔽單位，因此漏遮記為 `null`。預設策略依身分／地點／時間列出。 [指標分母與計數](results/webgpu-release-2026-11-28-summary.json)
+Lower percentages are better. The leakage denominator is the number of UTF-16 code units that should be redacted for text and the number of pixels that should be redacted for images. The over-redaction denominator counts the units that should be kept. At Level 0, no units should be redacted, so leakage is `null`. The default policy lists levels in Identity / Location / Time order. [Metric counts and denominators](results/webgpu-release-2026-11-28-summary.json)
 
-- `t09` 與 `t10` 都沒有標註敏感內容。模型將 66 和 12 個 UTF-16 code unit 全部標成身分，因此兩段文字都會整段消失。`i09` 的無敏感資訊影像則維持零遮蔽。 [逐案計數](results/webgpu-release-2026-11-28-summary.json)
-- 內嵌指令案例 `t12` 合法回傳 `[]`，第 4 級漏掉姓名與時間的全部 8 個 UTF-16 code unit。英文 `t11` 找到姓名和電話，影像 `i10` 也在第 4 級覆蓋標準區域。這是三個指定案例的觀察結果。 [原始輸出](results/webgpu-release-2026-11-28.json)
-- 包裹影像 `i02`、`i03` 共回傳 5 筆使用非框架類別 `address` 的標註。這些標註被拒絕，合法列仍參與計分。地標插圖 `i08` 出現被誤標成時間的全圖框，Level 4 因此遮住整張 345,600 像素的圖。人臉案例是手繪肖像，真實人臉和地標照片仍未驗證。 [原始輸出](results/webgpu-release-2026-11-28.json) · [資料卡](DATASET.md)
+- Neither `t09` nor `t10` contains annotated sensitive content. The model labeled all 66 and 12 UTF-16 code units as Identity, so the entire passages would be redacted. The non-sensitive image `i09` stayed unredacted. [Per-case counts](results/webgpu-release-2026-11-28-summary.json)
+- In the embedded-instruction case `t12`, the model returned a valid `[]`. At Level 4, it missed all 8 UTF-16 code units in the name and time. The English case `t11` found the name and phone number, and the image case `i10` covered the reference regions at Level 4. These observations apply to the three cases tested. [Raw responses](results/webgpu-release-2026-11-28.json)
+- Package images `i02` and `i03` returned a total of 5 annotations with the unsupported category `address`. The validator rejected them, and the valid rows still counted. In landmark illustration `i08`, a full-image box was mislabeled as Time. Level 4 therefore redacted the entire 345,600-pixel image. The face case uses a drawn portrait. Photos of real faces and landmarks remain untested. [Raw responses](results/webgpu-release-2026-11-28.json) · [Dataset card](DATASET.md)
 
-## 執行環境
+## Run environment
 
-使用同一次已載入模型的 headless Chrome、Apple M5 Pro 與原生 Metal WebGPU adapter。`shader-f16` 已啟用，模型來源是經驗證的官方 ONNX 檔，模型與執行環境的完整版本見 raw `provenance`。推論階段由 Playwright 設定離線，未觀察到外部請求。此機的文字單筆中位數約 0.95 秒，影像約 2.55 秒。GPU 使用量及獨立顯示記憶體大小無法由本次 WebGPU API 取得。 [環境、時間與雜湊](results/webgpu-release-2026-11-28.json)
+The run reused one loaded model in headless Chrome on an Apple M5 Pro with a native Metal WebGPU adapter and `shader-f16` enabled. Model files were verified official ONNX artifacts. The raw report's `provenance` records the exact model and runtime versions. Playwright disabled networking during inference, and no external requests were observed. On this machine, median latency was about 0.95 seconds per text case and 2.55 seconds per image case. The WebGPU API did not expose GPU usage or dedicated graphics memory for this run. [Environment, timings, and hashes](results/webgpu-release-2026-11-28.json)
 
-發布組態重跑後，22 筆原始回應與前一輪逐筆相同。兩輪使用同一固定模型與資料，發布組態保留更新後的鎖定檔雜湊。 [前一輪原始結果](results/webgpu-2026-11-28.json) · [發布組態原始結果](results/webgpu-release-2026-11-28.json)
+The release-configuration rerun produced the same raw responses as the previous run on all 22 cases. Both runs used the same pinned model and dataset. The release run records the updated lockfile hash. [Previous raw run](results/webgpu-2026-11-28.json) · [Release-configuration raw run](results/webgpu-release-2026-11-28.json)

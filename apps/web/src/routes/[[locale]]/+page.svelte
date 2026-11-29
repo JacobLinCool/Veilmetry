@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import type { LfmAnalysisReport } from '@veilmetry/model-lfm';
+  import type { PageData } from './$types';
+  import { clearLanguagePreference } from '#lib/i18n/preference.js';
+  import { provideI18n } from '#lib/i18n/index.js';
+  import LanguageMenu from '#lib/i18n/LanguageMenu.svelte';
   import {
     ArrowDownToLine, ArrowRight, Check, ChevronDown, ChevronLeft, Clipboard, Copy, Cpu, Eye, FileText, Image as ImageIcon,
     ListFilter, Menu, Moon, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Redo2,
@@ -25,36 +28,27 @@
   import TextRefinement from '#lib/TextRefinement.svelte';
   import { watchWaitingUpdate } from '#lib/platform/pwa-state.ts';
   import { clearShareArrival, getShareArrival, watchInstallation, type InstallStatus } from '#lib/platform/install.ts';
+  import { PlatformError } from '#lib/platform/errors.ts';
   import { validateImageFile } from '#lib/platform/image-files.ts';
   import { clearOfflineResources } from '#lib/platform/offline-cleanup.ts';
   import { countInvisibleFormatting, removeInvisibleFormatting } from '#lib/platform/text-format.ts';
   import { loadWorkspacePreference, saveWorkspacePreference, type StoredWorkspaceItem, type WorkspaceAnalysis } from '#lib/platform/workspace.ts';
   import { WorkspaceSession } from '#lib/workspace-session.svelte.ts';
   import {
-    equalPolicies, exampleText, maxDisclosureLevel,
-    uniformPolicy, type PrivacyProfile,
+    equalPolicies, maxDisclosureLevel,
+    uniformPolicy, workspaceTitle, type PrivacyProfile,
   } from '#lib/workbench.ts';
 
   type Analysis = { id: string; status: 'running' | 'error' | 'cancelled' };
   type Theme = 'light' | 'dark' | 'system';
-  type AnalysisIssueCode = LfmAnalysisReport['issues'][number]['code'];
-  const analysisIssues: Record<AnalysisIssueCode, string> = {
-    'invalid-json': 'AI 回覆的格式無法讀取',
-    'truncated-array': 'AI 回覆中途截斷',
-    'limit-exceeded': 'AI 回覆超過處理上限',
-    'invalid-row': '部分建議缺少必要資訊',
-    'invalid-region': '部分建議對不上原文或圖片範圍',
-    'ocr-failed': '圖片文字辨識失敗',
-    'ocr-unreadable': '有偵測到的文字行無法讀取',
-    'ocr-alignment': '部分文字無法精準對位，已採用整行範圍',
-    'ocr-structure': '有地址或日期無法可靠拆分，已保留完整範圍',
-    'ocr-text-analysis': '部分辨識到的文字未完成隱私分析',
-    'visual-analysis': '人臉與地標分析未完成',
-  };
-  const profiles: readonly PrivacyProfile[] = [
-    { id: 'balanced', name: '平衡保護', policy: DEFAULT_PRIVACY_POLICY },
-    { id: 'maximum', name: '最高保護', policy: uniformPolicy(maxDisclosureLevel) },
-  ];
+  type LocalMessage = () => string;
+  let { data }: { data: PageData } = $props();
+  const i18n = provideI18n(() => data.locale);
+  const { t, formatDate, formatNumber } = i18n;
+  const profiles = $derived<readonly PrivacyProfile[]>([
+    { id: 'balanced', name: t('profile.balanced'), policy: DEFAULT_PRIVACY_POLICY },
+    { id: 'maximum', name: t('profile.maximum'), policy: uniformPolicy(maxDisclosureLevel) },
+  ]);
   const workspace = new WorkspaceSession();
   const model = new ModelController();
   const preferenceKeys = { policy: 'privacy-policy', profiles: 'privacy-profiles', selectedProfile: 'active-privacy-profile', theme: 'app-theme' } as const;
@@ -76,15 +70,15 @@
   let selectedId = $state<string>();
   let activeAnalysis = $state.raw<Analysis>();
   let decoded = $state.raw<{ file: File; image: ImageInput }>();
-  let imageError = $state('');
+  let imageError = $state<LocalMessage>();
   let imageStatus = $state<'idle' | 'loading' | 'ready' | 'error'>('idle');
   let prepared = $state.raw<{ result: PrivacyInput; output: VerifiedOutput }>();
   let preparingOutput = $state(false);
   let outputError = $state(false);
   let actionBusy = $state(false);
-  let notification = $state('');
-  let exportFeedback = $state<{ text: string; failed?: boolean }>();
-  let error = $state('');
+  let notification = $state<LocalMessage>();
+  let exportFeedback = $state<{ text: LocalMessage; failed?: boolean }>();
+  let error = $state<LocalMessage>();
   let fileInput = $state<HTMLInputElement>();
   let editorSurface = $state<HTMLElement>();
   let settingsDialog = $state<HTMLDialogElement>();
@@ -117,7 +111,7 @@
   const image = $derived(decoded?.file === sourceFile ? decoded?.image : undefined);
   const input = $derived<PrivacyInput | undefined>(active?.kind === 'text' ? textAdapter.adapt(active.text) : image);
   const plan = $derived(active && input ? createMaskPlan(input, annotationsForPlan(active.annotations, active.overrides), policy, active.overrides) : undefined);
-  const review = $derived(active && input && plan ? buildReviewRegions(input, active.annotations, active.overrides, plan) : []);
+  const review = $derived(active && input && plan ? buildReviewRegions(i18n, input, active.annotations, active.overrides, plan) : []);
   const textRegions = $derived(review.filter((entry): entry is ReviewRegion<TextSpan> => entry.region.kind === 'text'));
   const imageRegions = $derived(review.filter((entry): entry is ReviewRegion<ImageRegion> => entry.region.kind !== 'text'));
   const selected = $derived(review.find(({ id }) => id === selectedId));
@@ -134,7 +128,7 @@
   const hasContent = $derived(!!(active?.kind === 'text' ? active.text : image));
   const canPrepare = $derived(model.state === 'idle' && (connected || model.storage?.complete));
   const activeIssueCodes = $derived(active?.analysis.status === 'incomplete' ? active.analysis.issueCodes : undefined);
-  const analysisReason = $derived(activeIssueCodes?.map((code) => analysisIssues[code]).filter(Boolean).join('、'));
+  const analysisReason = $derived(activeIssueCodes?.map((code) => t(`analysis.issue.${code}`)).join(t('common.listSeparator')));
   const invisibleCount = $derived(active?.kind === 'text' ? countInvisibleFormatting(active.text) : 0);
   const currentProfile = $derived([...customProfiles, ...profiles].find((profile) => profile.id === chosenProfile && equalPolicies(policy, profile.policy))?.id ?? '');
   const effectiveTheme = $derived(theme === 'system' ? systemDark ? 'dark' : 'light' : theme);
@@ -174,10 +168,10 @@
       });
       if (arrival) clearShareArrival();
       resetView(workspace.active?.kind === 'image' ? 'edit' : 'original');
-      if (shared) notification = '已匯入分享的內容，此工作階段結束後會移除未儲存的項目。';
-      else if (arrival?.status === 'received') error = '分享內容已逾期或已在另一分頁開啟。';
-      else if (arrival?.status === 'error') error = '無法匯入分享的內容。請確認檔案格式與大小。';
-      if (migrated) notification = `${migrated} 筆舊版資料已移入目前工作階段，請選擇要儲存的項目。`;
+      if (shared) notification = () => t('workspace.shareReceived');
+      else if (arrival?.status === 'received') error = () => t('workspace.shareExpired');
+      else if (arrival?.status === 'error') error = () => t('workspace.shareError');
+      if (migrated) notification = () => t(migrated === 1 ? 'workspace.migratedOne' : 'workspace.migrated', { count: migrated });
     });
     void restorePreferences();
     return () => {
@@ -201,7 +195,7 @@
     const file = sourceFile;
     decoded = undefined;
     imageStatus = file ? 'loading' : 'idle';
-    imageError = '';
+    imageError = undefined;
     if (!file) return;
     let current = true;
     void imageAdapter.adapt(file).then((pixels) => {
@@ -211,7 +205,7 @@
     }).catch((cause: unknown) => {
       if (!current) return;
       imageStatus = 'error';
-      imageError = cause instanceof Error ? cause.message : '無法開啟圖片。請重新匯入。';
+      imageError = () => platformMessage(cause, 'error.image-open');
     });
     return () => { current = false; };
   });
@@ -332,18 +326,18 @@
     workspace.select(item.id);
     resetView(item.kind === 'image' || item.annotations.length || item.overrides.length ? 'edit' : 'original');
     railOpen = false;
-    error = '';
+    error = undefined;
     if (compact) void tick().then(() => editorSurface?.focus());
   }
 
-  function newText(value = '', title?: string) {
-    const blank = !value && !title && workspace.items.find((item) =>
+  function newText(value = '') {
+    const blank = !value && workspace.items.find((item) =>
       item.kind === 'text' && !item.text && !workspace.savedIds.has(item.id));
     if (blank) workspace.select(blank.id);
-    else workspace.addText(value, title);
+    else workspace.addText(value);
     resetView('original');
     railOpen = false;
-    error = '';
+    error = undefined;
     void tick().then(() => editorSurface?.querySelector('textarea')?.focus());
   }
 
@@ -363,7 +357,7 @@
     if (active?.kind !== 'text' || !invisibleCount) return;
     editText(removeInvisibleFormatting(active.text));
     stage = 'original';
-    notification = '已移除隱藏字元，分析與遮蔽已重設。';
+    notification = () => t('workspace.formatRemoved');
   }
 
   function handleWorkspaceChange(before: StoredWorkspaceItem, after: StoredWorkspaceItem | undefined) {
@@ -378,24 +372,30 @@
     }
   }
 
-  function importImages(files: readonly File[]) {
+  function platformMessage(cause: unknown, fallback: string): string {
+    if (!(cause instanceof PlatformError)) return t(fallback);
+    const limit = cause.limit?.kind === 'bytes' ? i18n.formatBytes(cause.limit.value) : cause.limit?.value;
+    return t(`error.${cause.code}`, { limit });
+  }
+
+  function importImages(files: readonly File[], fromClipboard = false) {
     if (!workspace.loaded || !files.length) return;
     const accepted: File[] = [];
-    error = '';
+    error = undefined;
     for (const file of files) {
       try { validateImageFile(file); accepted.push(file); }
-      catch (cause) { error = cause instanceof Error ? cause.message : '無法讀取匯入的檔案。'; }
+      catch (cause) { error = () => platformMessage(cause, 'error.file-read'); }
     }
     if (!accepted.length) return;
-    workspace.addImages(accepted);
+    workspace.addImages(accepted, fromClipboard);
     resetView('edit');
     railOpen = false;
-    notification = `已匯入 ${accepted.length} 張圖片。`;
+    notification = () => t(accepted.length === 1 ? 'workspace.importedOne' : 'workspace.imported', { count: accepted.length });
   }
 
   async function pasteImages() {
-    try { importImages(await readClipboardImages()); }
-    catch (cause) { error = cause instanceof Error ? cause.message : '剪貼簿無法讀取，請使用系統貼上指令。'; }
+    try { importImages(await readClipboardImages(), true); }
+    catch (cause) { error = () => platformMessage(cause, 'error.clipboard-permission'); }
   }
 
   function onPaste(event: ClipboardEvent) {
@@ -459,8 +459,8 @@
         selectedId = id;
       }
       selection = undefined;
-      error = '';
-    } catch { error = '選取範圍超出原始內容。'; }
+      error = undefined;
+    } catch { error = () => t('workspace.selectionError'); }
   }
 
   function applyMode(mode: OverrideMode) {
@@ -512,7 +512,7 @@
     const source = active;
     const token = ++activeToken;
     activeAnalysis = { id, status: 'running' };
-    error = '';
+    error = undefined;
     try {
       const report = await model.analyze(input);
       if (token !== activeToken) return;
@@ -538,15 +538,15 @@
     exportFeedback = undefined;
     try {
       if (action === 'share') {
-        if (await shareOutput(output)) exportFeedback = { text: '已將副本交給系統分享。' };
+        if (await shareOutput(output)) exportFeedback = { text: () => t('output.shared') };
       } else if (action === 'copy') {
         await copyOutput(output);
-        exportFeedback = { text: '已複製遮蔽結果。' };
+        exportFeedback = { text: () => t('output.copied') };
       } else {
         downloadOutput(output);
-        exportFeedback = { text: '已下載副本。' };
+        exportFeedback = { text: () => t('output.downloaded') };
       }
-    } catch { exportFeedback = { text: '無法完成操作。你仍可下載副本。', failed: true }; }
+    } catch (cause) { exportFeedback = { text: () => platformMessage(cause, 'output.actionFailed'), failed: true }; }
     finally { actionBusy = false; }
   }
 
@@ -565,8 +565,8 @@
     chosenProfile = 'balanced';
     customProfiles = [];
     theme = 'system';
-    error = '';
-    notification = '';
+    error = undefined;
+    notification = undefined;
     resetView('original');
   }
 
@@ -579,13 +579,16 @@
     try {
       const failures: string[] = [];
       try { await clearOfflineResources(); }
-      catch { failures.push('離線資源'); }
+      catch { failures.push('settings.offlineAssets'); }
       try { await workspace.clear(); }
-      catch { failures.push('工作區資料'); }
-      try { if (!await model.clear()) failures.push('模型檔案'); }
-      catch { failures.push('模型檔案'); }
-      if (failures.length) error = `未能清除${failures.join('、')}。請關閉其他分頁後重試。`;
-      else notification = '已清除此應用程式的本機資料。';
+      catch { failures.push('settings.workspaceData'); }
+      try { if (!await model.clear()) failures.push('settings.modelFiles'); }
+      catch { failures.push('settings.modelFiles'); }
+      if (failures.length) error = () => t('settings.clearFailure', { resources: failures.map((key) => t(key)).join(t('common.listSeparator')) });
+      else {
+        clearLanguagePreference();
+        notification = () => t('settings.cleared');
+      }
     } finally {
       clearingData = false;
       clearDialog?.close();
@@ -629,7 +632,7 @@
   function beginRename() {
     if (!active) return;
     if (sourceMenu) sourceMenu.open = false;
-    titleValue = active.title;
+    titleValue = workspaceTitle(i18n, active);
     rename = true;
     void tick().then(() => editorSurface?.querySelector<HTMLInputElement>('.rename-form input')?.select());
   }
@@ -683,11 +686,6 @@
   }
 </script>
 
-<svelte:head>
-  <title>Veilmetry · 本機隱私工作區</title>
-  <meta name="description" content="分析、編輯及驗證文字與圖片的隱私遮蔽，確認後再分享。" />
-</svelte:head>
-
 <svelte:window
   onpaste={onPaste} ondragover={onDragOver} ondrop={onDrop} ondragend={() => (dragOver = false)}
   ononline={() => (connected = true)} onoffline={() => (connected = false)}
@@ -695,33 +693,34 @@
   ondragleave={(event) => { if (!event.relatedTarget) dragOver = false; }} onkeydown={handleKey}
 />
 
-<input class="sr-only" type="file" multiple accept={IMAGE_ACCEPT} aria-label="匯入相簿或圖片檔案" tabindex="-1"
+<input class="sr-only" type="file" multiple accept={IMAGE_ACCEPT} aria-label={t('workspace.importInput')} tabindex="-1"
   data-testid="image-input" bind:this={fileInput}
   onchange={(event) => { importImages(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} />
 
 {#snippet analysisSummary()}
   <div class="analysis-summary" role="status" data-testid="analysis-state" data-status={analysisStatus}>
     {#if analysisStatus === 'running'}
-      <span><strong>正在找敏感資訊</strong><small>{model.phase ? describeModelProgress(model.phase) : '正在準備…'}</small></span>
-      <button class="button bordered" type="button" onclick={() => model.cancel()} data-testid="analysis-cancel">取消分析</button>
+      <span><strong>{t('analysis.finding')}</strong><small>{model.phase ? describeModelProgress(i18n, model.phase) : t('analysis.preparing')}</small></span>
+      <button class="button bordered" type="button" onclick={() => model.cancel()} data-testid="analysis-cancel">{t('common.cancelAnalysis')}</button>
     {:else if analysisStatus === 'complete'}
-      <span>{active?.annotations.length ? `AI 找到 ${active.annotations.length} 處，請核對內容。` : 'AI 已分析，沒有找到遮蔽建議。請核對內容。'}</span>
+      {@const count = active?.annotations.length ?? 0}
+      <span>{count ? t(count === 1 ? 'analysis.completeOne' : 'analysis.completeCount', { count }) : t('analysis.empty')}</span>
     {:else if analysisStatus === 'incomplete'}
-      <span><strong>AI 分析不完整</strong>
-        <small>{analysisReason ? `${analysisReason}。可用的建議已保留。` : '有建議無法使用，可用的建議已保留。'}請核對內容並手動補上。</small></span>
-    {:else if analysisStatus === 'cancelled'}<span>已取消 AI 分析，可繼續手動遮蔽。</span>
-    {:else if analysisStatus === 'error'}<span>AI 分析失敗。你可以重試，或繼續手動遮蔽。</span>
-    {:else}<span>尚未用 AI 分析。{stage === 'preview' ? '輸出前請自行確認內容。' : ''}</span>{/if}
+      <span><strong>{t('analysis.incomplete')}</strong>
+        <small>{analysisReason ? t('analysis.incompleteReason', { reason: analysisReason }) : t('analysis.incompleteFallback')}</small></span>
+    {:else if analysisStatus === 'cancelled'}<span>{t('analysis.cancelled')}</span>
+    {:else if analysisStatus === 'error'}<span>{t('analysis.failed')}</span>
+    {:else}<span>{t(stage === 'preview' ? 'analysis.notRunPreview' : 'analysis.notRun')}</span>{/if}
   </div>
 {/snippet}
 
 {#snippet workspaceFeedback()}
-  {#if error}<p class="notice error-text" role="alert">{error}</p>
-  {:else if notification}<p class="notice" role="status">{notification}</p>{/if}
+  {#if error}<p class="notice error-text" role="alert">{error()}</p>
+  {:else if notification}<p class="notice" role="status">{notification()}</p>{/if}
   {#if workspace.conflict}
     <div class="notice feedback-row" role="alert" data-testid="workspace-conflict">
-      <span>另一分頁已更新這個項目。請在同步後重試。</span>
-      <button class="icon-button" type="button" aria-label="關閉更新提示" onclick={() => (workspace.conflict = false)}><X size={16} /></button>
+      <span>{t('workspace.conflict')}</span>
+      <button class="icon-button" type="button" aria-label={t('workspace.dismissConflict')} onclick={() => (workspace.conflict = false)}><X size={16} /></button>
     </div>
   {/if}
 {/snippet}
@@ -729,53 +728,55 @@
 <div class="app-shell" class:rail-collapsed={railCollapsed} class:has-inspector={!!active && stage !== 'preview' && hasContent}>
   <header class="app-bar" inert={editorInert}>
     <div class="app-brand">
-      <button class="icon-button rail-toggle" type="button" aria-label={railCollapsed || compact ? '開啟工作區' : '收合工作區'}
+      <button class="icon-button rail-toggle" type="button" aria-label={railCollapsed || compact ? t('workspace.open') : t('workspace.collapse')}
         aria-controls="source-list" aria-expanded={compact ? railOpen : !railCollapsed} onclick={toggleRail} data-testid="rail-toggle">
         {#if compact}<Menu size={19} />{:else if railCollapsed}<PanelLeftOpen size={18} />{:else}<PanelLeftClose size={18} />{/if}
       </button>
       <span class="brand-mark" aria-hidden="true"></span><strong>Veilmetry</strong>
     </div>
     <div class="app-actions">
-      {#if !connected}<span class="connection-label" role="status" data-testid="offline-state">離線</span>{/if}
-      <button class="icon-button" type="button" onclick={toggleTheme} aria-label={effectiveTheme === 'dark' ? '切換淺色模式' : '切換深色模式'} title="切換色彩模式" data-testid="theme-toggle">
+      {#if !connected}<span class="connection-label" role="status" data-testid="offline-state">{t('common.offline')}</span>{/if}
+      <LanguageMenu />
+      <button class="icon-button" type="button" onclick={toggleTheme} aria-label={effectiveTheme === 'dark' ? t('settings.light') : t('settings.dark')} title={t('settings.theme')} data-testid="theme-toggle">
         {#if effectiveTheme === 'dark'}<Sun size={18} />{:else}<Moon size={18} />{/if}
       </button>
-      <button class="icon-button" type="button" onclick={(event) => openSettings(event)} aria-label="應用程式設定" title="應用程式設定" data-testid="open-settings"><Settings size={18} /></button>
+      <button class="icon-button" type="button" onclick={(event) => openSettings(event)} aria-label={t('settings.title')} title={t('settings.title')} data-testid="open-settings"><Settings size={18} /></button>
     </div>
   </header>
 
   {#if compact && (railOpen || inspectorOpen)}
-    <button class="panel-scrim" type="button" tabindex="-1" aria-label="關閉面板" onclick={closePanel}></button>
+    <button class="panel-scrim" type="button" tabindex="-1" aria-label={t('common.closePanel')} onclick={closePanel}></button>
   {/if}
 
-  <aside class="source-rail" class:panel-open={railOpen} id="source-list" tabindex="-1" bind:this={sourceList} aria-label="工作區項目"
+  <aside class="source-rail" class:panel-open={railOpen} id="source-list" tabindex="-1" bind:this={sourceList} aria-label={t('workspace.items')}
     inert={compact ? !railOpen : railCollapsed}>
     <div class="rail-head">
-      <h2>工作區</h2>
-      <button class="icon-button mobile-only" type="button" onclick={closePanel} aria-label="關閉工作區"><X size={19} /></button>
+      <h2>{t('workspace.title')}</h2>
+      <button class="icon-button mobile-only" type="button" onclick={closePanel} aria-label={t('workspace.close')}><X size={19} /></button>
     </div>
     {#if active || railOpen}
       <div class="rail-create">
-        <button class="button bordered rail-action" type="button" disabled={!workspace.loaded} onclick={() => newText()} data-testid="mode-text"><Plus size={17} /> 新增文字</button>
-        <button class="button rail-action" type="button" disabled={!workspace.loaded} onclick={() => fileInput?.click()} data-testid="mode-image"><ImageIcon size={16} /> 選擇圖片</button>
-        <button class="button rail-action" type="button" disabled={!workspace.loaded} onclick={pasteImages} data-testid="paste-images"><Clipboard size={16} /> 貼上圖片</button>
+        <button class="button bordered rail-action" type="button" disabled={!workspace.loaded} onclick={() => newText()} data-testid="mode-text"><Plus size={17} /> {t('workspace.newText')}</button>
+        <button class="button rail-action" type="button" disabled={!workspace.loaded} onclick={() => fileInput?.click()} data-testid="mode-image"><ImageIcon size={16} /> {t('common.chooseImages')}</button>
+        <button class="button rail-action" type="button" disabled={!workspace.loaded} onclick={pasteImages} data-testid="paste-images"><Clipboard size={16} /> {t('common.clipboardImages')}</button>
       </div>
     {/if}
     <div class="rail-list">
       {#each workspace.items as item (item.id)}
+        {@const title = workspaceTitle(i18n, item)}
         <button class="workspace-item" class:current={item.id === workspace.activeId} type="button" aria-current={item.id === workspace.activeId ? 'true' : undefined}
-          data-testid="workspace-item" data-kind={item.kind} onclick={() => switchSource(item)} title={item.title}>
+          data-testid="workspace-item" data-kind={item.kind} onclick={() => switchSource(item)} title={`${title}\n${t('workspace.lastEdited', { date: formatDate(item.updatedAt) })}`}>
           {#if item.kind === 'text'}<FileText size={16} />{:else}<ImageIcon size={16} />{/if}
-          <span class="item-name">{item.title}</span>
+          <span class="item-name">{title}</span>
         </button>
       {:else}
-        <p class="rail-empty">{workspace.loaded ? '沒有項目' : '正在開啟…'}</p>
+        <p class="rail-empty">{workspace.loaded ? t('workspace.noItems') : t('workspace.loadingItems')}</p>
       {/each}
     </div>
   </aside>
 
-  <main class="editor-workspace" class:dropping={dragOver} tabindex="-1" bind:this={editorSurface} inert={editorInert} aria-label="內容編輯區">
-    {#if waitingUpdate}<p class="notice" role="status" data-testid="pwa-update">有新版本。關閉 Veilmetry 的所有分頁後重新開啟。</p>{/if}
+  <main class="editor-workspace" class:dropping={dragOver} tabindex="-1" bind:this={editorSurface} inert={editorInert} aria-label={t('workspace.editor')}>
+    {#if waitingUpdate}<p class="notice" role="status" data-testid="pwa-update">{t('workspace.update')}</p>{/if}
     {#if active}
       <div class="document-head">
         <div class="document-title">
@@ -783,30 +784,30 @@
           <div class="document-name">
             {#if rename}
               <form class="rename-form" onsubmit={finishRename}>
-                <input class="field" type="text" maxlength="100" bind:value={titleValue} aria-label="項目名稱" data-testid="source-name"
+                <input class="field" type="text" maxlength="100" bind:value={titleValue} aria-label={t('workspace.itemName')} data-testid="source-name"
                   onkeydown={(event) => { if (event.key === 'Escape') cancelRename(); }} />
-                <button class="icon-button" type="submit" aria-label="儲存名稱"><Check size={17} /></button>
-                <button class="icon-button" type="button" aria-label="取消改名" onclick={cancelRename}><X size={17} /></button>
+                <button class="icon-button" type="submit" aria-label={t('workspace.saveName')}><Check size={17} /></button>
+                <button class="icon-button" type="button" aria-label={t('workspace.cancelRename')} onclick={cancelRename}><X size={17} /></button>
               </form>
-            {:else}<h1 title={active.title} tabindex="-1">{active.title}</h1>{/if}
+            {:else}<h1 title={workspaceTitle(i18n, active)} tabindex="-1">{workspaceTitle(i18n, active)}</h1>{/if}
             <p class="local-state" data-testid="workspace-state" data-status={workspace.storageError ? 'error' : workspace.pending ? 'saving' : workspace.activeSaved ? 'saved' : 'temporary'}>
-              {#if workspace.storageError}<span class="error-text" role="alert">本機儲存失敗</span>
-              {:else if workspace.pending}正在儲存…
-              {:else if workspace.activeSaved}已儲存在此裝置
-              {:else}關閉頁面後不保留{/if}
+              {#if workspace.storageError}<span class="error-text" role="alert">{t('workspace.storageError')}</span>
+              {:else if workspace.pending}{t('workspace.saving')}
+              {:else if workspace.activeSaved}{t('workspace.saved')}
+              {:else}{t('workspace.sessionOnly')}{/if}
             </p>
           </div>
         </div>
         <details class="item-menu" bind:this={sourceMenu}>
-          <summary class="button bordered" data-testid="source-menu">項目 <ChevronDown size={15} /></summary>
+          <summary class="button bordered" data-testid="source-menu">{t('workspace.item')} <ChevronDown size={15} /></summary>
           <div class="item-menu-popup">
-            <button class="button rail-action" type="button" onclick={beginRename}><Pencil size={16} /> 重新命名</button>
+            <button class="button rail-action" type="button" onclick={beginRename}><Pencil size={16} /> {t('workspace.rename')}</button>
             <button class="button rail-action" type="button" onclick={() => { workspace.toggleSave(); if (sourceMenu) sourceMenu.open = false; void tick().then(() => sourceMenu?.querySelector('summary')?.focus()); }}
               disabled={workspace.pending > 0 || clearingData} data-testid="toggle-source-save" aria-describedby="source-storage-note">
-              {#if workspace.activeSaved}<X size={16} /> 從裝置取消儲存{:else}<ArrowDownToLine size={16} /> 儲存到此裝置{/if}
+              {#if workspace.activeSaved}<X size={16} /> {t('workspace.unSave')}{:else}<ArrowDownToLine size={16} /> {t('workspace.save')}{/if}
             </button>
-            <p id="source-storage-note" class="help-text">儲存原始內容和遮蔽設定。</p>
-            <button class="button rail-action" type="button" onclick={askDelete} data-testid="source-remove"><Trash2 size={16} /> 從工作區移除</button>
+            <p id="source-storage-note" class="help-text">{t('workspace.saveHelp')}</p>
+            <button class="button rail-action" type="button" onclick={askDelete} data-testid="source-remove"><Trash2 size={16} /> {t('workspace.remove')}</button>
           </div>
         </details>
       </div>
@@ -816,18 +817,18 @@
         <header class="content-tools">
           {#if stage === 'preview'}
             <div class="content-title">
-              <button class="button return-button" type="button" onclick={() => changeView(returnMode)} data-testid="view-edit"><ChevronLeft size={17} /> 返回編輯</button>
-              <h2 id="preview-title" tabindex="-1">輸出預覽</h2>
+              <button class="button return-button" type="button" onclick={() => changeView(returnMode)} data-testid="view-edit"><ChevronLeft size={17} /> {t('editor.return')}</button>
+              <h2 id="preview-title" tabindex="-1">{t('editor.preview')}</h2>
             </div>
           {:else}
-            <div class="content-title"><h2 id="edit-title" tabindex="-1">編輯遮蔽</h2></div>
+            <div class="content-title"><h2 id="edit-title" tabindex="-1">{t('editor.editRedactions')}</h2></div>
           {/if}
           {#if workspace.canUndo || workspace.canRedo || active.overrides.length}
-            <div class="history-tools" role="group" aria-label="編輯紀錄">
-              <button class="icon-button" type="button" aria-label="復原" title="復原（Ctrl / ⌘ Z）" disabled={!workspace.canUndo} onclick={undo} data-testid="undo"><Undo2 size={18} /></button>
-              <button class="icon-button" type="button" aria-label="重做" title="重做（Ctrl / ⌘ Shift Z）" disabled={!workspace.canRedo} onclick={redo} data-testid="redo"><Redo2 size={18} /></button>
+            <div class="history-tools" role="group" aria-label={t('editor.history')}>
+              <button class="icon-button" type="button" aria-label={t('editor.undo')} title={t('editor.undoShortcut')} disabled={!workspace.canUndo} onclick={undo} data-testid="undo"><Undo2 size={18} /></button>
+              <button class="icon-button" type="button" aria-label={t('editor.redo')} title={t('editor.redoShortcut')} disabled={!workspace.canRedo} onclick={redo} data-testid="redo"><Redo2 size={18} /></button>
               {#if active.overrides.length || stage === 'preview'}
-                <button class="icon-button" type="button" aria-label="清除手動調整" title="清除手動調整（可復原）" disabled={!active.overrides.length} onclick={resetMasks} data-testid="reset-masks"><RotateCcw size={16} /></button>
+                <button class="icon-button" type="button" aria-label={t('editor.reset')} title={t('editor.resetHelp')} disabled={!active.overrides.length} onclick={resetMasks} data-testid="reset-masks"><RotateCcw size={16} /></button>
               {/if}
             </div>
           {/if}
@@ -835,8 +836,8 @@
 
         {#if invisibleCount}
           <div class="notice inline-notice feedback-row" data-testid="hidden-format-warning">
-            <span role="status">有 {invisibleCount} 個隱藏字元會影響文字的方向或排版。</span>
-            <button class="button bordered" type="button" onclick={removeInvisibleCharacters} data-testid="remove-hidden-format">移除並重設遮蔽</button>
+            <span role="status">{t(invisibleCount === 1 ? 'editor.hiddenOne' : 'editor.hiddenCount', { count: invisibleCount })}</span>
+            <button class="button bordered" type="button" onclick={removeInvisibleCharacters} data-testid="remove-hidden-format">{t('editor.removeHidden')}</button>
           </div>
         {/if}
 
@@ -849,19 +850,19 @@
         {:else if active.kind === 'text'}
           <div class="text-workarea">
             <div class="text-editor-heading">
-              <span>{stage === 'original' ? '選取文字後可加上遮蔽。' : '點選已標記的文字，或選取新範圍。'}</span>
+              <span>{stage === 'original' ? t('editor.selectText') : t('editor.selectMarked')}</span>
               {#if stage === 'edit'}
-                <button class="button" type="button" onclick={() => { changeView('original'); void tick().then(() => editorSurface?.querySelector('textarea')?.focus()); }} data-testid="view-original"><Pencil size={15} /> 修改原文</button>
+                <button class="button" type="button" onclick={() => { changeView('original'); void tick().then(() => editorSurface?.querySelector('textarea')?.focus()); }} data-testid="view-original"><Pencil size={15} /> {t('editor.editOriginal')}</button>
               {:else if review.length}
-                <button class="button" type="button" onclick={() => changeView('edit')} data-testid="review-text">檢視遮蔽</button>
+                <button class="button" type="button" onclick={() => changeView('edit')} data-testid="review-text">{t('editor.review')}</button>
               {/if}
             </div>
             <TextEditor value={active.text} mode={stage} regions={textRegions} masks={plan?.kind === 'text' ? plan.regions : []} {selectedId}
               selectedSpan={selection?.kind === 'text' ? selection : undefined} onInput={editText} onSelection={selectText} onActivate={selectRegion} />
             {#if stage === 'edit' && review.length}
-              <div class="mask-legend" aria-label="文字標記說明">
-                <span><i class="legend-masked" aria-hidden="true"></i> 輸出時遮蔽</span>
-                <span><i class="legend-visible" aria-hidden="true"></i> 輸出時保留</span>
+              <div class="mask-legend" aria-label={t('editor.textLegend')}>
+                <span><i class="legend-masked" aria-hidden="true"></i> {t('common.outputMasked')}</span>
+                <span><i class="legend-visible" aria-hidden="true"></i> {t('common.outputKept')}</span>
               </div>
             {/if}
           </div>
@@ -873,22 +874,22 @@
             {/key}
           </div>
         {:else if imageStatus === 'error'}
-          <div class="empty-note"><p class="error-text" role="alert" data-testid="image-error">{imageError}</p>
-            <button class="button bordered" type="button" onclick={() => fileInput?.click()}>選擇另一張圖片</button></div>
-        {:else}<p class="empty-note" role="status">正在開啟圖片…</p>{/if}
+          <div class="empty-note"><p class="error-text" role="alert" data-testid="image-error">{imageError?.()}</p>
+            <button class="button bordered" type="button" onclick={() => fileInput?.click()}>{t('editor.chooseAnother')}</button></div>
+        {:else}<p class="empty-note" role="status">{t('editor.openingImage')}</p>{/if}
 
         {#if stage !== 'preview' && target}
           <div class="mask-toolbar">
-            <span class="selection-label">{selection ? '已選取範圍' : selected?.masked ? '此範圍有遮蔽' : '此範圍未遮蔽'}</span>
-            <div class="mask-tools" role="group" aria-label="所選範圍的遮蔽">
+            <span class="selection-label">{selection ? t('editor.rangeSelected') : selected?.masked ? t('editor.rangeMasked') : t('editor.rangeKept')}</span>
+            <div class="mask-tools" role="group" aria-label={t('editor.selectionTools')}>
               <button type="button" class="button bordered" class:current={!selection && selected?.override?.mode === 'force-protect'}
-                aria-pressed={!selection && selected?.override?.mode === 'force-protect'} onclick={() => applyMode('force-protect')} data-testid="manual-protect">遮蔽</button>
+                aria-pressed={!selection && selected?.override?.mode === 'force-protect'} onclick={() => applyMode('force-protect')} data-testid="manual-protect">{t('editor.protect')}</button>
               <button type="button" class="button bordered" class:current={!selection && selected?.override?.mode === 'force-reveal'}
-                aria-pressed={!selection && selected?.override?.mode === 'force-reveal'} onclick={() => applyMode('force-reveal')} data-testid="manual-reveal">顯示原文</button>
+                aria-pressed={!selection && selected?.override?.mode === 'force-reveal'} onclick={() => applyMode('force-reveal')} data-testid="manual-reveal">{t('editor.reveal')}</button>
               <button type="button" class="button" class:current={!selection && !!selected && (selected.override?.mode ?? 'auto') === 'auto'}
-                aria-pressed={!selection && !!selected && (selected.override?.mode ?? 'auto') === 'auto'} onclick={() => applyMode('auto')} data-testid="manual-auto">依 AI 等級</button>
+                aria-pressed={!selection && !!selected && (selected.override?.mode ?? 'auto') === 'auto'} onclick={() => applyMode('auto')} data-testid="manual-auto">{t('editor.auto')}</button>
               {#if selected && !selected.annotation}
-                <button type="button" class="icon-button" aria-label="移除手動畫框或範圍" title="移除手動畫框或範圍" onclick={removeRegion} data-testid="region-remove"><Trash2 size={16} /></button>
+                <button type="button" class="icon-button" aria-label={t('editor.removeRange')} title={t('editor.removeRange')} onclick={removeRegion} data-testid="region-remove"><Trash2 size={16} /></button>
               {/if}
             </div>
           </div>
@@ -896,19 +897,19 @@
       </section>
 
       {#if stage === 'preview'}
-        <section class="preview-actions" aria-label="確認與輸出">
+        <section class="preview-actions" aria-label={t('output.controls')}>
           <div class="preview-note">
-            <p data-testid="preview-mask-state">{plan?.regions.length ? '輸出會使用上方顯示的遮蔽。' : '預覽沒有遮蔽，輸出會保留完整內容。'}</p>
+            <p data-testid="preview-mask-state">{plan?.regions.length ? t('output.usesPreview') : t('output.unmasked')}</p>
             {@render analysisSummary()}
-            {#if outputError}<p class="error-text" role="alert">無法產生副本。請返回編輯後再試。</p>
-            {:else if preparingOutput}<p class="help-text" role="status">正在準備輸出…</p>{/if}
+            {#if outputError}<p class="error-text" role="alert">{t('output.failed')}</p>
+            {:else if preparingOutput}<p class="help-text" role="status">{t('output.preparing')}</p>{/if}
           </div>
           <div class="export-actions">
-            {#if canCopy}<button class="button bordered" type="button" disabled={!outputReady || actionBusy} data-testid="copy-output" onclick={() => exportContent('copy')}><Copy size={16} /> 複製</button>{/if}
-            <button class="button" class:button-primary={!canShare} class:bordered={canShare} type="button" disabled={!outputReady || actionBusy} data-testid="export" onclick={() => exportContent('download')}><ArrowDownToLine size={17} /> 下載</button>
-            {#if canShare}<button class="button button-primary" type="button" disabled={!outputReady || actionBusy} data-testid="share-output" onclick={() => exportContent('share')}><Share2 size={16} /> 分享</button>{/if}
+            {#if canCopy}<button class="button bordered" type="button" disabled={!outputReady || actionBusy} data-testid="copy-output" onclick={() => exportContent('copy')}><Copy size={16} /> {t('common.copy')}</button>{/if}
+            <button class="button" class:button-primary={!canShare} class:bordered={canShare} type="button" disabled={!outputReady || actionBusy} data-testid="export" onclick={() => exportContent('download')}><ArrowDownToLine size={17} /> {t('common.download')}</button>
+            {#if canShare}<button class="button button-primary" type="button" disabled={!outputReady || actionBusy} data-testid="share-output" onclick={() => exportContent('share')}><Share2 size={16} /> {t('common.share')}</button>{/if}
           </div>
-          {#if exportFeedback}<p class="export-feedback" class:error-text={exportFeedback.failed} role={exportFeedback.failed ? 'alert' : 'status'}>{exportFeedback.text}</p>{/if}
+          {#if exportFeedback}<p class="export-feedback" class:error-text={exportFeedback.failed} role={exportFeedback.failed ? 'alert' : 'status'}>{exportFeedback.text()}</p>{/if}
         </section>
         {#if refinementPlan === plan && outputReady && input?.kind === 'text' && plan?.kind === 'text' && plan.regions.length && textPreview}
           {#key plan}<TextRefinement source={input} {plan} redacted={textPreview} annotations={active.annotations} {model} />{/key}
@@ -918,61 +919,61 @@
           <div class="review-copy">
             {@render analysisSummary()}
             {#if analysisStatus !== 'running'}
-              {#if model.state === 'unavailable'}<p class="help-text">這個瀏覽器無法使用本機 AI。你可以手動遮蔽並繼續預覽。</p>
-              {:else if model.state === 'idle' && !canPrepare}<p class="help-text">離線時無法下載 AI。手動遮蔽仍可使用。</p>
-              {:else if model.state === 'idle'}<p class="help-text">可手動遮蔽，也可下載本機 AI 協助尋找。</p>
-              {:else if model.state === 'loading'}<p class="help-text">{describeModelProgress(model.phase)}。可以先手動遮蔽。</p>{/if}
+              {#if model.state === 'unavailable'}<p class="help-text">{t('model.manualOnly')}</p>
+              {:else if model.state === 'idle' && !canPrepare}<p class="help-text">{t('model.offlineManual')}</p>
+              {:else if model.state === 'idle'}<p class="help-text">{t('model.optional')}</p>
+              {:else if model.state === 'loading'}<p class="help-text">{t('model.progressManual', { progress: describeModelProgress(i18n, model.phase) })}</p>{/if}
             {/if}
           </div>
           <div class="analysis-actions">
             {#if canAnalyze}
-              <button class="button bordered" type="button" data-testid="analysis-start" onclick={analyze}><ScanLine size={17} /> {analysisStatus === 'not-run' ? '用 AI 找敏感資訊' : '重新用 AI 分析'}</button>
+              <button class="button bordered" type="button" data-testid="analysis-start" onclick={analyze}><ScanLine size={17} /> {analysisStatus === 'not-run' ? t('model.analyze') : t('model.analyzeAgain')}</button>
             {:else if canPrepare || model.state === 'loading'}
-              <button class="button bordered" type="button" onclick={(event) => openSettings(event, true)} data-testid="open-model"><Cpu size={17} /> {model.state === 'loading' ? '查看下載進度' : model.storage?.complete ? '載入本機 AI' : '準備本機 AI'}</button>
+              <button class="button bordered" type="button" onclick={(event) => openSettings(event, true)} data-testid="open-model"><Cpu size={17} /> {model.state === 'loading' ? t('model.showProgress') : model.storage?.complete ? t('model.openCached') : t('model.prepare')}</button>
             {/if}
           </div>
         </div>
         {#if (image && selectedRegion?.kind !== 'image-quad') || selectedRegion?.kind === 'text'}
           <details class="advanced" data-testid="advanced-coordinates">
-            <summary>進階範圍</summary>
+            <summary>{t('editor.advanced')}</summary>
             <div class="coordinates">
               {#if image}
                 <label>X<input class="field" type="number" min="0" step="1" bind:value={first} data-testid="image-rect-x" /></label>
                 <label>Y<input class="field" type="number" min="0" step="1" bind:value={second} data-testid="image-rect-y" /></label>
-                <label>寬度<input class="field" type="number" min="1" step="1" bind:value={third} data-testid="image-rect-width" /></label>
-                <label>高度<input class="field" type="number" min="1" step="1" bind:value={fourth} data-testid="image-rect-height" /></label>
+                <label>{t('editor.width')}<input class="field" type="number" min="1" step="1" bind:value={third} data-testid="image-rect-width" /></label>
+                <label>{t('editor.height')}<input class="field" type="number" min="1" step="1" bind:value={fourth} data-testid="image-rect-height" /></label>
               {:else}
-                <label>起始<input class="field" type="number" min="0" step="1" bind:value={first} data-testid="text-span-start" /></label>
-                <label>結束<input class="field" type="number" min="1" step="1" bind:value={second} data-testid="text-span-end" /></label>
+                <label>{t('editor.start')}<input class="field" type="number" min="0" step="1" bind:value={first} data-testid="text-span-start" /></label>
+                <label>{t('editor.end')}<input class="field" type="number" min="1" step="1" bind:value={second} data-testid="text-span-end" /></label>
               {/if}
-              <button type="button" class="button bordered" disabled={!numericRegion} onclick={updateCoordinates} data-testid="apply-coordinates">{selected ? '更新範圍' : '選取範圍'}</button>
+              <button type="button" class="button bordered" disabled={!numericRegion} onclick={updateCoordinates} data-testid="apply-coordinates">{selected ? t('editor.update') : t('editor.select')}</button>
             </div>
           </details>
         {/if}
-        <nav class="next-step" aria-label="下一步">
-          <button class="button bordered mobile-only" type="button" aria-controls="privacy-inspector" aria-expanded={inspectorOpen} onclick={showInspector} data-testid="open-inspector"><ListFilter size={17} /> 區域{#if review.length} · {review.length}{/if}</button>
-          <button class="button button-primary" type="button" onclick={() => changeView('preview')} data-testid="view-preview">預覽輸出 <ArrowRight size={17} /></button>
+        <nav class="next-step" aria-label={t('editor.next')}>
+          <button class="button bordered mobile-only" type="button" aria-controls="privacy-inspector" aria-expanded={inspectorOpen} onclick={showInspector} data-testid="open-inspector"><ListFilter size={17} /> {t('editor.regions')}{#if review.length} · {formatNumber(review.length)}{/if}</button>
+          <button class="button button-primary" type="button" onclick={() => changeView('preview')} data-testid="view-preview">{t('editor.openPreview')} <ArrowRight size={17} /></button>
         </nav>
       {/if}
     {:else}
       {@render workspaceFeedback()}
       {#if workspace.storageError}
-        <p class="notice error-text" role="alert">無法讀取本機工作區。你仍可匯入內容，本次操作將保留在這個頁面。</p>
+        <p class="notice error-text" role="alert">{t('workspace.loadError')}</p>
       {/if}
       <section class="workspace-empty" data-testid="workspace-empty">
         <div class="empty-inner">
-          <h1 tabindex="-1">{workspace.loaded ? '放入要分享的內容' : '正在開啟工作區…'}</h1>
+          <h1 tabindex="-1">{workspace.loaded ? t('workspace.startHeading') : t('workspace.opening')}</h1>
           {#if workspace.loaded}
-            <p>遮蔽文字或圖片中的敏感資訊，確認預覽後再分享。</p>
+            <p>{t('workspace.startHelp')}</p>
             <div class="start-actions">
-              <button class="button button-primary" type="button" onclick={() => newText()} data-testid="start-text"><FileText size={18} /> 輸入或貼上文字</button>
-              <button class="button bordered" type="button" onclick={() => fileInput?.click()} data-testid="start-image"><ImageIcon size={18} /> 選擇圖片</button>
+              <button class="button button-primary" type="button" onclick={() => newText()} data-testid="start-text"><FileText size={18} /> {t('workspace.startText')}</button>
+              <button class="button bordered" type="button" onclick={() => fileInput?.click()} data-testid="start-image"><ImageIcon size={18} /> {t('common.chooseImages')}</button>
             </div>
             <div class="secondary-start">
-              <button type="button" class="button" onclick={pasteImages}><Clipboard size={15} /> 貼上圖片</button>
-              <button type="button" class="button" onclick={() => newText(exampleText, '活動通知範例')}>試用文字範例</button>
+              <button type="button" class="button" onclick={pasteImages}><Clipboard size={15} /> {t('common.clipboardImages')}</button>
+              <button type="button" class="button" onclick={() => newText(t('workspace.exampleText'))}>{t('workspace.tryExample')}</button>
             </div>
-            {#if !touch}<p class="drop-hint">也可將圖片檔案拖曳到這裡。</p>{/if}
+            {#if !touch}<p class="drop-hint">{t('workspace.dropHere')}</p>{/if}
           {/if}
         </div>
       </section>
@@ -981,12 +982,12 @@
 
   {#if active && hasContent && stage !== 'preview'}
     <aside class="privacy-inspector" class:panel-open={inspectorOpen} id="privacy-inspector" tabindex="-1" bind:this={inspectorSurface}
-      inert={compact && !inspectorOpen} aria-label="敏感區域">
+      inert={compact && !inspectorOpen} aria-label={t('editor.sensitive')}>
       <header class="inspector-head">
-        <h2>敏感區域</h2><span class="rail-count" data-testid="region-count">{review.length}</span>
-        <button class="icon-button mobile-only" type="button" onclick={closePanel} aria-label="關閉敏感區域" data-testid="close-inspector"><X size={19} /></button>
+        <h2>{t('editor.sensitive')}</h2><span class="rail-count" data-testid="region-count">{formatNumber(review.length)}</span>
+        <button class="icon-button mobile-only" type="button" onclick={closePanel} aria-label={t('editor.closeInspector')} data-testid="close-inspector"><X size={19} /></button>
       </header>
-      <section class="inspector-section" aria-label="區域列表">
+      <section class="inspector-section" aria-label={t('editor.regionList')}>
         {#if review.length}
           <ul class="region-list" data-testid="override-list">
             {#each review as entry, index (entry.id)}
@@ -1001,21 +1002,21 @@
                   data-categories={entry.annotation ? PRIVACY_CATEGORIES.filter((category) => entry.annotation?.minimumDisclosure[category] !== undefined).join(',') : undefined}
                   onclick={() => pickReviewRegion(entry.id)}>
                   <span class="region-copy">
-                    <strong title={entry.label}>{entry.region.kind === 'text' ? entry.label : entry.annotation?.id.startsWith('ocr:') ? `圖片文字 ${index + 1}` : `圖片區域 ${index + 1}`}</strong>
-                    <small>{entry.annotation ? `${annotationLabels(entry.annotation).join('、')} · AI` : '手動'}{entry.annotation && entry.override ? ' · 已調整' : ''}</small>
+                    <strong title={entry.label}>{entry.region.kind === 'text' ? entry.label : entry.annotation?.id.startsWith('ocr:') ? t('editor.imageText', { count: index + 1 }) : t('editor.imageRegion', { count: index + 1 })}</strong>
+                    <small>{entry.annotation ? t('editor.annotationSource', { categories: annotationLabels(i18n, entry.annotation).join(t('common.listSeparator')) }) : t('common.manual')}{entry.annotation && entry.override ? ` · ${t('editor.adjusted')}` : ''}</small>
                   </span>
-                  <span class="region-state" class:masked={entry.masked}>{entry.maskState === 'partial' ? '部分遮蔽' : entry.masked ? '已遮蔽' : '未遮蔽'}</span>
+                  <span class="region-state" class:masked={entry.masked}>{entry.maskState === 'partial' ? t('editor.partial') : entry.masked ? t('editor.masked') : t('editor.unmasked')}</span>
                 </button>
               </li>
             {/each}
           </ul>
         {:else}
-          <p class="help-text">{active.kind === 'image' ? '在圖片上新增遮蔽，區域會列在這裡。' : '選取文字並按「遮蔽」，區域會列在這裡。'}</p>
+          <p class="help-text">{active.kind === 'image' ? t('editor.emptyRegionsImage') : t('editor.emptyRegionsText')}</p>
         {/if}
       </section>
       {#if active.annotations.length}
         <details class="inspector-levels disclosure" data-testid="ai-levels">
-          <summary>AI 遮蔽等級 <ChevronDown size={15} /></summary>
+          <summary>{t('policy.levels')} <ChevronDown size={15} /></summary>
           <PolicyControls {policy} {profiles} custom={customProfiles} profileId={currentProfile}
             onUpdate={updateLevel} onProfile={switchProfile} onSave={saveProfile} onRemove={removeProfile} />
         </details>
@@ -1026,51 +1027,51 @@
 
 <dialog class="settings-dialog" bind:this={settingsDialog} aria-labelledby="settings-title" oncancel={(event) => { event.preventDefault(); closeSettings(); }}>
   <header class="settings-head">
-    <h2 id="settings-title">應用程式設定</h2>
-    <button class="icon-button" type="button" onclick={closeSettings} aria-label="關閉應用程式設定" data-testid="close-settings"><X size={20} /></button>
+    <h2 id="settings-title">{t('settings.title')}</h2>
+    <button class="icon-button" type="button" onclick={closeSettings} aria-label={t('settings.close')} data-testid="close-settings"><X size={20} /></button>
   </header>
   <div class="settings-body">
     <details class="disclosure" bind:open={modelOpen} data-testid="model-settings">
-      <summary><Cpu size={17} /> 本機 AI <ChevronDown size={16} /></summary>
+      <summary><Cpu size={17} /> {t('common.localAi')} <ChevronDown size={16} /></summary>
       <ModelPanel controller={model} online={connected} />
     </details>
     {#if !active?.annotations.length}
       <details class="disclosure" data-testid="ai-levels">
-        <summary><ListFilter size={17} /> AI 遮蔽等級 <ChevronDown size={16} /></summary>
+        <summary><ListFilter size={17} /> {t('policy.levels')} <ChevronDown size={16} /></summary>
         <PolicyControls {policy} {profiles} custom={customProfiles} profileId={currentProfile}
           onUpdate={updateLevel} onProfile={switchProfile} onSave={saveProfile} onRemove={removeProfile} />
       </details>
     {/if}
     <div class="settings-device">
       {#if installHelp}
-        <p class="help-text" role="status">{install.platform === 'ios' ? '在瀏覽器的分享選單選擇「加入主畫面」。' : '在瀏覽器選單選擇「安裝應用程式」或「加入主畫面」。'}</p>
+        <p class="help-text" role="status">{install.platform === 'ios' ? t('settings.installIos') : t('settings.installBrowser')}</p>
       {/if}
       <button class="button rail-action" type="button" onclick={installApp} disabled={install.installed} data-testid="install-app" aria-expanded={installHelp}>
-        {#if install.installed}<Check size={17} /> 已安裝{:else}<ArrowDownToLine size={17} /> 安裝應用程式{/if}
+        {#if install.installed}<Check size={17} /> {t('settings.installed')}{:else}<ArrowDownToLine size={17} /> {t('settings.install')}{/if}
       </button>
       <button class="button rail-action" type="button" onclick={() => clearDialog?.showModal()} disabled={clearingData || !workspace.loaded} data-testid="clear-device-data">
-        <Trash2 size={17} /> 清除本機資料
+        <Trash2 size={17} /> {t('settings.clear')}
       </button>
     </div>
   </div>
 </dialog>
 
 <dialog class="delete-dialog" bind:this={dialog} aria-labelledby="delete-title">
-  <h2 id="delete-title">從工作區移除資料？</h2>
-  <p class="help-text">會移除這個項目及其中的遮蔽調整。</p>
+  <h2 id="delete-title">{t('workspace.removeConfirm')}</h2>
+  <p class="help-text">{t('workspace.removeHelp')}</p>
   <div>
-    <button class="button bordered" type="button" onclick={() => dialog?.close()}>取消</button>
-    <button class="button button-danger" type="button" onclick={deleteSource} data-testid="confirm-remove">移除</button>
+    <button class="button bordered" type="button" onclick={() => dialog?.close()}>{t('common.cancel')}</button>
+    <button class="button button-danger" type="button" onclick={deleteSource} data-testid="confirm-remove">{t('common.remove')}</button>
   </div>
 </dialog>
 
 <dialog class="delete-dialog" bind:this={clearDialog} aria-labelledby="clear-local-title" oncancel={(event) => { if (clearingData) event.preventDefault(); }}>
-  <h2 id="clear-local-title">清除此應用程式的本機資料？</h2>
-  <p class="help-text">會移除工作區、隱私設定檔、模型檔案與離線資源。清除後須重新下載模型和離線資源。</p>
+  <h2 id="clear-local-title">{t('settings.clearConfirm')}</h2>
+  <p class="help-text">{t('settings.clearHelp')}</p>
   <div>
-    <button class="button bordered" type="button" disabled={clearingData} onclick={() => clearDialog?.close()}>取消</button>
+    <button class="button bordered" type="button" disabled={clearingData} onclick={() => clearDialog?.close()}>{t('common.cancel')}</button>
     <button class="button button-danger" type="button" disabled={clearingData} onclick={clearLocalData} data-testid="confirm-clear-device-data">
-      {clearingData ? '清除中…' : '清除資料'}
+      {clearingData ? t('settings.clearing') : t('settings.clearAction')}
     </button>
   </div>
 </dialog>

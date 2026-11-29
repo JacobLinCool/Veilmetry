@@ -3,7 +3,8 @@ import {
   type PrivacyInput, type PrivacyOverride, type Region,
 } from '@veilmetry/privacy-core';
 import { imageMaskState, sameImageRegion, type MaskState } from './editor/image-geometry';
-import { categoryLabels, describeRegion } from './workbench';
+import type { I18n } from './i18n';
+import { categoryLabel, describeRegion } from './workbench';
 
 export type ReviewRegion<T extends Region = Region> = {
   id: string;
@@ -65,7 +66,7 @@ export function mergeVerifiedFindings(previous: readonly PrivacyAnnotation[], ad
 }
 
 export function buildReviewRegions(
-  input: PrivacyInput, annotations: readonly PrivacyAnnotation[], overrides: readonly PrivacyOverride[], plan: MaskPlan,
+  i18n: I18n, input: PrivacyInput, annotations: readonly PrivacyAnnotation[], overrides: readonly PrivacyOverride[], plan: MaskPlan,
 ): ReviewRegion[] {
   const edits = new Map(overrides.map((override) => [override.id, override]));
   const labelFor = (region: Region): string => {
@@ -73,7 +74,7 @@ export function buildReviewRegions(
       const text = input.text.slice(region.start, region.end).replace(/\s+/g, ' ').trim();
       if (text) return text;
     }
-    return describeRegion(region);
+    return describeRegion(i18n, region);
   };
   const fromModel: ReviewRegion[] = annotations.map((annotation) => {
     const id = annotationKey(annotation);
@@ -83,7 +84,7 @@ export function buildReviewRegions(
     const state = maskState(input, region, plan);
     return {
       id, region, annotation, override, masked: state !== 'revealed', maskState: state, origin: override ? 'override' : 'annotation',
-      label: region.kind === 'text' ? labelFor(region) : annotationLabels(annotation).join('、'),
+      label: region.kind === 'text' ? labelFor(region) : annotationLabels(i18n, annotation).join(i18n.t('common.listSeparator')),
     };
   });
   return [...fromModel, ...Array.from(edits.values(), (override): ReviewRegion => {
@@ -95,9 +96,9 @@ export function buildReviewRegions(
   })];
 }
 
-export function annotationLabels(annotation: PrivacyAnnotation): string[] {
+export function annotationLabels({ t }: I18n, annotation: PrivacyAnnotation): string[] {
   return PRIVACY_CATEGORIES.filter((category) => annotation.minimumDisclosure[category] !== undefined)
-    .map((category) => categoryLabels[category]);
+    .map((category) => categoryLabel(t, category));
 }
 
 export function setReviewOverride(overrides: readonly PrivacyOverride[], override: PrivacyOverride): readonly PrivacyOverride[] {

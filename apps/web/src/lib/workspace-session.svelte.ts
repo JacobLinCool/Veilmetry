@@ -75,19 +75,23 @@ export class WorkspaceSession {
     if (id && this.committed.has(id)) void this.refresh(id);
   }
 
-  addText(text = '', title = '未命名文字'): void {
+  addText(text = ''): void {
     const item: StoredWorkspaceItem = {
-      id: crypto.randomUUID(), revision: crypto.randomUUID(), kind: 'text', title, text, updatedAt: Date.now(),
+      id: crypto.randomUUID(), revision: crypto.randomUUID(), kind: 'text', title: '', text, updatedAt: Date.now(),
+      generatedTitle: { kind: text ? 'example-text' : 'untitled-text' },
       analysis: noAnalysis, annotations: [], overrides: [],
     };
     this.items = [item, ...this.items];
     this.select(item.id);
   }
 
-  addImages(files: readonly File[]): void {
+  addImages(files: readonly File[], fromClipboard: boolean): void {
     const timestamp = Date.now();
     const added: StoredWorkspaceItem[] = files.map((file, index) => ({
-      id: crypto.randomUUID(), revision: crypto.randomUUID(), kind: 'image', title: file.name || '未命名圖片', file,
+      id: crypto.randomUUID(), revision: crypto.randomUUID(), kind: 'image', title: fromClipboard ? '' : file.name, file,
+      generatedTitle: fromClipboard
+        ? { kind: 'clipboard-image', count: index + 1, extension: file.type.split('/')[1] }
+        : file.name ? undefined : { kind: 'untitled-image' },
       updatedAt: timestamp - index, analysis: noAnalysis, annotations: [], overrides: [],
     }));
     const first = added[0];
@@ -141,7 +145,7 @@ export class WorkspaceSession {
   rename(title: string): void {
     const active = this.active;
     const name = title.trim();
-    if (active && name && active.title !== name) this.replace({ ...active, title: name });
+    if (active && name && active.title !== name) this.replace({ ...active, title: name, generatedTitle: undefined });
   }
 
   changeText(text: string): void {

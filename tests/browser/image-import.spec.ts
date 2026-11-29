@@ -25,7 +25,7 @@ const cases = [
 for (const fixture of cases) {
   test(`imports the ${fixture.name} JPEG through the browser decoder`, async ({ page }) => {
     const jpeg = await readFile(fixture.fixture);
-    await page.goto('/');
+    await page.goto('/zh-hant/');
     await expect(page.getByTestId('workspace-empty')).toBeVisible();
     await importJpeg(page, `${fixture.name}.jpg`, fixture.rotate ? rotateWithExif(jpeg) : jpeg);
 
@@ -44,7 +44,7 @@ for (const fixture of cases) {
 }
 
 test('shows an actionable JPEG decode error without offering an invalid preview', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('workspace-empty')).toBeVisible();
   await importJpeg(page, 'malformed.jpg', Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
   const error = page.getByTestId('image-error');
@@ -55,7 +55,7 @@ test('shows an actionable JPEG decode error without offering an invalid preview'
 });
 
 test('a decodable JPEG above the pixel limit keeps the resolution error', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('workspace-empty')).toBeVisible();
   const jpeg = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
@@ -64,5 +64,5 @@ test('a decodable JPEG above the pixel limit keeps the resolution error', async 
     return canvas.toDataURL('image/jpeg').split(',')[1];
   });
   await importJpeg(page, 'over-resolution.jpg', Buffer.from(jpeg, 'base64'));
-  await expect(page.getByTestId('image-error')).toContainText('圖片像素上限為 1,200 萬');
+  await expect(page.getByTestId('image-error')).toContainText('圖片像素上限為 12,000,000');
 });

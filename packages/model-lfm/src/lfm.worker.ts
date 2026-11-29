@@ -3,6 +3,7 @@ import { acquireCacheLease, prepareModelAssets, supportsModelStorage, type Cache
 import { loadRuntime } from './runtime';
 import { analyzeOcrImage } from './image-analysis';
 import { PpOcrV6Small } from './ocr/index';
+import { getModelFailure, ModelError, type ModelErrorCode } from './errors';
 
 const worker = self as unknown as DedicatedWorkerGlobalScope;
 let runtime: Awaited<ReturnType<typeof loadRuntime>> | undefined;
@@ -11,31 +12,41 @@ let cacheLease: CacheLease | undefined;
 let adapter: GPUAdapter | undefined;
 let busy = false;
 
+const defaultFailure: Record<ModelCommand['kind'], ModelErrorCode> = {
+  probe: 'worker-start-failed',
+  prepare: 'model-load-failed',
+  release: 'model-release-failed',
+  analyze: 'analysis-failed',
+  'analyze-synthetic-benchmark': 'analysis-failed',
+  refine: 'refinement-failed',
+};
+
 function send(response: ModelResult): void {
   worker.postMessage(response);
 }
 
 async function probe(): Promise<ModelCapability> {
-  if (!navigator.gpu) return { supported: false, reason: '此瀏覽器的工作程序無法使用 WebGPU。' };
+  if (!navigator.gpu) return { supported: false, failure: { code: 'webgpu-unavailable' } };
   if (!supportsModelStorage() || typeof FileSystemFileHandle === 'undefined'
     || typeof FileSystemFileHandle.prototype.createWritable !== 'function') {
-    return { supported: false, reason: '此瀏覽器無法使用本機模型檔案快取。' };
+    return { supported: false, failure: { code: 'storage-unavailable' } };
   }
-  if (typeof OffscreenCanvas === 'undefined') return { supported: false, reason: '此瀏覽器無法在背景處理圖片。' };
+  if (typeof OffscreenCanvas === 'undefined') return { supported: false, failure: { code: 'offscreen-canvas-unavailable' } };
   try {
     adapter ??= await navigator.gpu.requestAdapter() ?? undefined;
   } catch {
-    return { supported: false, reason: '無法開啟 WebGPU 裝置。' };
+    return { supported: false, failure: { code: 'gpu-adapter-unavailable' } };
   }
-  if (!adapter?.features.has('shader-f16')) {
-    return { supported: false, reason: '本機模型需要支援 16 位元浮點的 WebGPU 裝置。' };
+  if (!adapter) return { supported: false, failure: { code: 'gpu-adapter-unavailable' } };
+  if (!adapter.features.has('shader-f16')) {
+    return { supported: false, failure: { code: 'shader-f16-unavailable' } };
   }
   return { supported: true };
 }
 
 worker.onmessage = async ({ data }: MessageEvent<ModelCommand>) => {
   if (busy) {
-    send({ kind: 'error', message: '本機模型正在處理另一項作業。' });
+    send({ kind: 'error', failure: { code: 'model-busy' } });
     return;
   }
   busy = true;
@@ -46,7 +57,7 @@ worker.onmessage = async ({ data }: MessageEvent<ModelCommand>) => {
         break;
       case 'prepare': {
         const capability = await probe();
-        if (!capability.supported) throw new Error(capability.reason);
+        if (!capability.supported) throw new ModelError(capability.failure.code, capability.failure.params);
         if (!runtime) {
           const lease = await acquireCacheLease();
           try {
@@ -85,7 +96,7 @@ worker.onmessage = async ({ data }: MessageEvent<ModelCommand>) => {
       }
       case 'analyze':
       case 'analyze-synthetic-benchmark': {
-        if (!runtime || !ocr) throw new Error('請先載入本機模型。');
+        if (!runtime || !ocr) throw new ModelError('model-not-ready');
         const benchmark = data.kind === 'analyze-synthetic-benchmark';
         const progress = (value: ModelProgress) => send({ kind: 'progress', value });
         const analyze = runtime.analyze.bind(runtime);
@@ -101,17 +112,14 @@ worker.onmessage = async ({ data }: MessageEvent<ModelCommand>) => {
         break;
       }
       case 'refine': {
-        if (!runtime) throw new Error('請先載入本機模型。');
+        if (!runtime) throw new ModelError('model-not-ready');
         const value = await runtime.refineRedacted(data.text, (progress) => send({ kind: 'progress', value: progress }));
         send({ kind: 'refined', value });
         break;
       }
     }
   } catch (error) {
-    const message = error instanceof DOMException && error.name === 'QuotaExceededError'
-      ? '裝置儲存容量不足。請釋出空間後重試。'
-      : error instanceof Error ? error.message : '本機模型作業失敗。';
-    send({ kind: 'error', message });
+    send({ kind: 'error', failure: getModelFailure(error, defaultFailure[data.kind]) });
   } finally {
     busy = false;
   }

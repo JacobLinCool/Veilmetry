@@ -1,9 +1,9 @@
-# 模型授權
+# Model licenses
 
-Veilmetry 應用程式及 Privacy Core 程式碼採 MIT 授權。使用者選擇準備模型後，瀏覽器會從 Liquid AI 發布的 `LiquidAI/LFM3-VL-2B-ONNX` 下載官方權重及設定，版次固定為 `66c9ffac70c3d986fe762cb59fb82372c58e97a9`。靜態發布內容只含應用程式、推論執行環境與檔案識別資訊。 [程式碼授權](../LICENSE) · [官方模型卡](https://huggingface.co/LiquidAI/LFM3-VL-2B-ONNX)
+The Veilmetry app and Privacy Core code use the MIT license. When a user prepares the models, the browser downloads official weights and configuration from Liquid AI's `LiquidAI/LFM3-VL-2B-ONNX`, pinned to revision `66c9ffac70c3d986fe762cb59fb82372c58e97a9`. The static release includes the app, inference runtime, and model file identifiers. [Code license](../LICENSE) · [Official model card](https://huggingface.co/LiquidAI/LFM3-VL-2B-ONNX)
 
-模型及其權重適用 Liquid AI, Inc. 的 **LFM Open License v1.0**。再散布條件見原文第 4 節，商用限制見第 5 節。第 1 節以年營收一千萬美元界定門檻，原文另列合格非營利機構從事非商業或研究用途的條件。 [固定版次的官方授權全文](https://huggingface.co/LiquidAI/LFM3-VL-2B-ONNX/resolve/66c9ffac70c3d986fe762cb59fb82372c58e97a9/LICENSE)
+The model and its weights are subject to Liquid AI, Inc.'s **LFM Open License v1.0**. Section 4 describes redistribution and Section 5 sets out commercial use restrictions. Section 1 defines a threshold of $10 million in annual revenue and gives separate conditions for qualifying nonprofits engaged in noncommercial or research uses. [Official license at the pinned revision](https://huggingface.co/LiquidAI/LFM3-VL-2B-ONNX/resolve/66c9ffac70c3d986fe762cb59fb82372c58e97a9/LICENSE)
 
-圖片使用 PaddlePaddle 的官方 PP-OCRv6 small ONNX。偵測器固定版次為 `28fe5895c24fd108c19eb3e8479f4ab385fbfc62`，辨識器及字元字典固定版次為 `b8f84f0b80c529de40b4fbb3544b84fa7233a513`。兩份官方模型卡均標示 Apache-2.0。應用程式按固定版次下載並驗證三個檔案，總計 31,190,469 bytes。 [官方固定版偵測器](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/tree/28fe5895c24fd108c19eb3e8479f4ab385fbfc62) · [官方固定版辨識器](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/tree/b8f84f0b80c529de40b4fbb3544b84fa7233a513)
+Image OCR uses PaddlePaddle's official PP-OCRv6 small ONNX models. The detector is pinned to revision `28fe5895c24fd108c19eb3e8479f4ab385fbfc62`, and the recognizer and character dictionary to revision `b8f84f0b80c529de40b4fbb3544b84fa7233a513`. Both official model cards list Apache-2.0. The app downloads and verifies three files from the pinned revisions, totaling 31,190,469 bytes. [Official detector at the pinned revision](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/tree/28fe5895c24fd108c19eb3e8479f4ab385fbfc62) · [Official recognizer at the pinned revision](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/tree/b8f84f0b80c529de40b4fbb3544b84fa7233a513)
 
-Benchmark 的合成資料授權及來源另見 [資料卡](../benchmark/DATASET.md)。
+The benchmark dataset card documents the source and license of the synthetic fixtures. [Dataset card](../benchmark/DATASET.md)

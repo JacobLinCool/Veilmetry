@@ -67,7 +67,7 @@ for (const layout of layouts) {
     test('imports and navigates images, edits with pointers, and previews while preserving local masks', async ({ page, context }) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto('/');
+      await page.goto('/zh-hant/');
       await expect(page.getByTestId('workspace-empty')).toBeVisible();
       await expect(page.getByTestId('text-input')).toHaveCount(0);
       await expect(page.getByTestId('view-preview')).toHaveCount(0);
@@ -216,7 +216,7 @@ for (const layout of layouts) {
 
 test('accepts image drops and images from the Chromium clipboard', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('start-text')).toBeEnabled();
 
   const dropped = await imageFile(page, 'dropped.png', '#34495e');

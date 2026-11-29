@@ -18,7 +18,7 @@ test('the deployed policy permits the empty workspace and model settings to open
       recordPolicyViolation?.(event.effectiveDirective);
     });
   });
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('workspace-empty')).toBeVisible();
   await expect(page.getByTestId('start-text')).toBeVisible();
   await expect(page.getByTestId('text-input')).toHaveCount(0);

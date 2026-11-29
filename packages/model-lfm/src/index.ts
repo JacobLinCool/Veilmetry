@@ -1,15 +1,17 @@
 import { isVerifiedRedactedText, type ModelProvider, type PrivacyAnnotation, type PrivacyInput, type TextInput, type VerifiedRedactedText } from '@veilmetry/privacy-core';
 import { clearModelCache, MODEL_ID } from './assets';
+import { getModelFailure, ModelError } from './errors';
 import type { ImageAnalysisMode, LfmAnalysisReport, LfmSyntheticBenchmarkReport, ModelCapability, ModelCommand, ModelProgress, ModelResult } from './protocol';
 
 export type { ImageAnalysisMode, LfmAnalysisIssue, LfmAnalysisReport, LfmSyntheticBenchmarkReport, ModelCapability, ModelProgress } from './protocol';
 export type { ModelStorage } from './assets';
 export { lfmAnnotationTool } from './annotations';
 export { MODEL_BYTES, MODEL_ID, MODEL_REVISION, OCR_BYTES, readModelStorage } from './assets';
+export { getModelFailure, ModelError, type ModelErrorCode, type ModelFailure } from './errors';
 
-export class IncompleteLfmAnalysisError extends Error {
+export class IncompleteLfmAnalysisError extends ModelError {
   constructor(readonly report: LfmAnalysisReport) {
-    super('模型分析不完整，請人工審閱已驗證的部分。');
+    super('analysis-incomplete');
     this.name = 'IncompleteLfmAnalysisError';
   }
 }
@@ -26,19 +28,19 @@ export class LfmBrowserProvider implements ModelProvider {
 
   async probe(): Promise<ModelCapability> {
     if (typeof Worker === 'undefined') {
-      return { supported: false, reason: '瀏覽器未提供 Web Worker。' };
+      return { supported: false, failure: { code: 'worker-unavailable' } };
     }
     if (!globalThis.isSecureContext) {
-      return { supported: false, reason: '需要 HTTPS 或 localhost 才能使用本機模型。' };
+      return { supported: false, failure: { code: 'insecure-context' } };
     }
     const result = await this.#request({ kind: 'probe' });
-    if (result.kind !== 'capability') throw new Error('模型未回傳裝置能力。');
+    if (result.kind !== 'capability') throw new ModelError('worker-response-invalid');
     return result.value;
   }
 
   async prepare(onProgress?: (progress: ModelProgress) => void): Promise<void> {
     const result = await this.#request({ kind: 'prepare' }, onProgress);
-    if (result.kind !== 'ready') throw new Error('模型未完成載入。');
+    if (result.kind !== 'ready') throw new ModelError('worker-response-invalid');
     this.#ready = true;
   }
 
@@ -49,9 +51,9 @@ export class LfmBrowserProvider implements ModelProvider {
   }
 
   async analyzeReport(input: PrivacyInput, onProgress?: (progress: ModelProgress) => void): Promise<LfmAnalysisReport> {
-    if (!this.#ready) throw new Error('請先載入本機模型。');
+    if (!this.#ready) throw new ModelError('model-not-ready');
     const result = await this.#request({ kind: 'analyze', input }, onProgress);
-    if (result.kind !== 'analysis') throw new Error('模型未回傳分析結果。');
+    if (result.kind !== 'analysis') throw new ModelError('worker-response-invalid');
     return result.value;
   }
 
@@ -61,36 +63,41 @@ export class LfmBrowserProvider implements ModelProvider {
     authorization: { readonly synthetic: true; readonly imageMode?: ImageAnalysisMode },
     onProgress?: (progress: ModelProgress) => void,
   ): Promise<LfmSyntheticBenchmarkReport> {
-    if (authorization?.synthetic !== true) throw new Error('原始模型輸出僅供已確認的合成測試資料使用。');
-    if (!this.#ready) throw new Error('請先載入本機模型。');
+    if (authorization?.synthetic !== true) throw new ModelError('benchmark-authorization-required');
+    if (!this.#ready) throw new ModelError('model-not-ready');
     const result = await this.#request({ kind: 'analyze-synthetic-benchmark', input, imageMode: authorization.imageMode ?? 'legacy' }, onProgress);
-    if (result.kind !== 'benchmark-analysis') throw new Error('模型未回傳合成測試結果。');
+    if (result.kind !== 'benchmark-analysis') throw new ModelError('worker-response-invalid');
     return result.value;
   }
 
   async refineRedacted(sanitized: VerifiedRedactedText, onProgress?: (progress: ModelProgress) => void): Promise<TextInput> {
-    if (!isVerifiedRedactedText(sanitized)) throw new Error('潤飾只能使用已驗證的遮蔽文字。');
-    if (!this.#ready) throw new Error('請先載入本機模型。');
+    if (!isVerifiedRedactedText(sanitized)) throw new ModelError('refinement-input-unverified');
+    if (!this.#ready) throw new ModelError('model-not-ready');
     const result = await this.#request({ kind: 'refine', text: sanitized.text }, onProgress);
-    if (result.kind !== 'refined') throw new Error('模型未回傳潤飾結果。');
+    if (result.kind !== 'refined') throw new ModelError('worker-response-invalid');
     return result.value;
   }
 
   async clearCache(): Promise<void> {
-    if (this.#pending) throw new Error('請先完成或取消目前的模型作業。');
+    if (this.#pending) throw new ModelError('model-busy');
     if (this.#ready) {
       try {
         const result = await this.#request({ kind: 'release' });
-        if (result.kind !== 'released') throw new Error('本機模型尚未釋放。');
+        if (result.kind !== 'released') throw new ModelError('worker-response-invalid');
       } finally {
         this.dispose();
       }
     }
-    await clearModelCache();
+    try {
+      await clearModelCache();
+    } catch (error) {
+      const { code, params } = getModelFailure(error, 'cache-clear-failed');
+      throw new ModelError(code, params);
+    }
   }
 
   cancel(): void {
-    this.#stop(new DOMException('已取消本機模型作業。', 'AbortError'));
+    this.#stop(new DOMException('The local model operation was cancelled.', 'AbortError'));
   }
 
   dispose(): void {
@@ -108,8 +115,13 @@ export class LfmBrowserProvider implements ModelProvider {
     command: ModelCommand,
     onProgress?: (progress: ModelProgress) => void,
   ): Promise<Exclude<ModelResult, { kind: 'progress' | 'error' }>> {
-    if (this.#pending) return Promise.reject(new Error('本機模型正在處理另一項作業。'));
-    const worker = this.#worker ??= new Worker(new URL('./lfm.worker.ts', import.meta.url), { type: 'module' });
+    if (this.#pending) return Promise.reject(new ModelError('model-busy'));
+    let worker: Worker;
+    try {
+      worker = this.#worker ??= new Worker(new URL('./lfm.worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return Promise.reject(new ModelError('worker-start-failed'));
+    }
     return new Promise((resolve, reject) => {
       const cleanUp = () => {
         worker.onmessage = null;
@@ -122,22 +134,23 @@ export class LfmBrowserProvider implements ModelProvider {
         reject(error);
       };
       this.#pending = { fail };
-      worker.onerror = () => this.#stop(new Error('本機模型工作程序已停止，請重新載入。'));
-      worker.onmessageerror = () => this.#stop(new Error('無法讀取本機模型工作程序回應。'));
+      worker.onerror = () => this.#stop(new ModelError('worker-stopped'));
+      worker.onmessageerror = () => this.#stop(new ModelError('worker-response-invalid'));
       worker.onmessage = ({ data }: MessageEvent<ModelResult>) => {
         if (data.kind === 'progress') {
           try {
             onProgress?.(data.value);
           } catch {
-            this.#stop(new Error('無法處理本機模型作業進度。'));
+            this.#stop(new ModelError('worker-progress-failed'));
           }
           return;
         }
         if (data.kind === 'error') {
+          const error = new ModelError(data.failure.code, data.failure.params);
           if (command.kind === 'prepare') {
-            this.#stop(new Error(data.message));
+            this.#stop(error);
           } else {
-            fail(new Error(data.message));
+            fail(error);
           }
           return;
         }
@@ -147,7 +160,7 @@ export class LfmBrowserProvider implements ModelProvider {
       try {
         worker.postMessage(command);
       } catch {
-        this.#stop(new Error('無法傳送資料至本機模型工作程序。'));
+        this.#stop(new ModelError('worker-send-failed'));
       }
     });
   }

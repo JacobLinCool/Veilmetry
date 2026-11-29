@@ -1,8 +1,10 @@
 import {
-  LfmBrowserProvider, readModelStorage,
-  type LfmAnalysisReport, type ModelCapability, type ModelProgress, type ModelStorage,
+  getModelFailure, LfmBrowserProvider, ModelError, readModelStorage,
+  type LfmAnalysisReport, type ModelCapability, type ModelErrorCode, type ModelFailure, type ModelProgress, type ModelStorage,
 } from '@veilmetry/model-lfm';
 import { validateAnnotations, validateInput, type PrivacyInput, type TextInput, type VerifiedRedactedText } from '@veilmetry/privacy-core';
+
+import type { I18n } from '#lib/i18n/index.js';
 
 type ModelState = 'checking' | 'unavailable' | 'idle' | 'loading' | 'ready' | 'clearing';
 
@@ -15,7 +17,7 @@ export class ModelController {
   capability = $state<ModelCapability>();
   storage = $state<ModelStorage>();
   phase = $state<ModelProgress>();
-  error = $state('');
+  error = $state<{ operation: 'prepare' | 'clear'; failure: ModelFailure }>();
   #inference = $state<'analyze' | 'refine'>();
 
   get analyzing(): boolean {
@@ -39,7 +41,7 @@ export class ModelController {
       this.capability = capability;
     } catch {
       if (operation !== this.#operation) return;
-      this.capability = { supported: false, reason: '瀏覽器無法啟動本機模型工作程序。' };
+      this.capability = { supported: false, failure: { code: 'worker-start-failed' } };
     } finally {
       if (operation === this.#operation) {
         this.#provider.dispose();
@@ -67,7 +69,7 @@ export class ModelController {
     if (this.state !== 'idle') return;
     const operation = ++this.#operation;
     this.state = 'loading';
-    this.error = '';
+    this.error = undefined;
     try {
       await this.#provider.prepare((progress) => {
         if (operation === this.#operation) this.phase = progress;
@@ -76,9 +78,7 @@ export class ModelController {
     } catch (error) {
       if (operation !== this.#operation) return;
       this.state = 'idle';
-      this.error = error instanceof Error && error.message
-        ? `無法準備模型。${error.message}`
-        : '無法準備模型。請檢查網路連線和裝置空間。';
+      this.error = { operation: 'prepare', failure: getModelFailure(error, 'model-load-failed') };
     } finally {
       if (operation === this.#operation) {
         this.phase = undefined;
@@ -101,10 +101,11 @@ export class ModelController {
     kind: 'analyze' | 'refine',
     run: (progress: (value: ModelProgress) => void) => Promise<Result>,
   ): Promise<Result> {
-    if (this.state !== 'ready' || this.busy) throw new Error('請先準備本機模型。');
+    if (this.busy) throw new ModelError('model-busy');
+    if (this.state !== 'ready') throw new ModelError('model-not-ready');
     const operation = ++this.#operation;
     this.#inference = kind;
-    this.error = '';
+    this.error = undefined;
     try {
       return await run((progress) => {
         if (operation === this.#operation) this.phase = progress;
@@ -125,7 +126,7 @@ export class ModelController {
     this.state = 'idle';
     this.#inference = undefined;
     this.phase = undefined;
-    this.error = '';
+    this.error = undefined;
     void this.refreshStorage();
   }
 
@@ -134,7 +135,7 @@ export class ModelController {
     const operation = ++this.#operation;
     this.#measurement += 1;
     this.state = 'clearing';
-    this.error = '';
+    this.error = undefined;
     try {
       // An in-flight OPFS measurement holds a shared cache lock.
       await this.#storageRefresh;
@@ -143,9 +144,7 @@ export class ModelController {
       return operation === this.#operation;
     } catch (error) {
       if (operation !== this.#operation) return false;
-      this.error = error instanceof Error && error.message
-        ? `無法清除模型。${error.message}`
-        : '無法清除模型。請稍後再試。';
+      this.error = { operation: 'clear', failure: getModelFailure(error, 'cache-clear-failed') };
       return false;
     } finally {
       if (operation === this.#operation) {
@@ -162,7 +161,7 @@ export class ModelController {
     this.#inference = undefined;
     this.state = this.capability?.supported ? 'idle' : 'unavailable';
     this.phase = undefined;
-    this.error = '';
+    this.error = undefined;
   }
 
   dispose(): void {
@@ -172,28 +171,38 @@ export class ModelController {
   }
 }
 
-export function formatModelBytes(bytes: number): string {
-  if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
-  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
-  if (bytes >= 1_000) return `${(bytes / 1_000).toFixed(1)} KB`;
-  return `${bytes.toLocaleString('zh-TW')} B`;
+const userFacingFailures = new Set<ModelErrorCode>([
+  'worker-unavailable', 'insecure-context', 'webgpu-unavailable', 'storage-unavailable', 'offscreen-canvas-unavailable',
+  'gpu-adapter-unavailable', 'shader-f16-unavailable', 'worker-start-failed', 'worker-stopped', 'storage-quota-exceeded',
+  'cache-in-use', 'asset-missing', 'asset-download-failed', 'asset-size-exceeded', 'asset-download-incomplete',
+  'asset-integrity-failed', 'model-load-failed', 'operation-cancelled',
+]);
+
+export function describeModelFailure({ t }: I18n, { code, params }: ModelFailure): string {
+  const message = t(userFacingFailures.has(code) ? `model.failure.${code}` : 'model.failure.generic');
+  if (params?.file && params.status !== undefined) return t('model.failure.fileStatus', { message, ...params });
+  if (params?.file) return t('model.failure.file', { message, file: params.file });
+  if (params?.status !== undefined) return t('model.failure.status', { message, status: params.status });
+  return message;
 }
 
-export function describeModelProgress(progress: ModelProgress | undefined, task: 'analyze' | 'refine' = 'analyze'): string {
-  if (!progress) return '正在準備本機 AI';
+export function describeModelProgress({ t, formatBytes }: I18n, progress: ModelProgress | undefined, task: 'analyze' | 'refine' = 'analyze'): string {
+  if (!progress) return t('model.progress.preparing');
   switch (progress.phase) {
-    case 'download': return `正在下載 · ${formatModelBytes(progress.loaded)} / ${formatModelBytes(progress.total)}`;
-    case 'verify-cache': return `正在檢查裝置上的模型 · ${formatModelBytes(progress.loaded)} / ${formatModelBytes(progress.total)}`;
-    case 'load': return `正在載入模型 · ${progress.loaded} / ${progress.total}`;
-    case 'preprocess': return '正在準備內容';
-    case 'ocr': return '正在辨識圖片中的文字';
-    case 'text-analysis': return '正在找圖片文字中的敏感資訊';
-    case 'visual-analysis': return '正在檢查人臉與地標';
-    case 'prefill': return `正在讀取內容 · ${progress.loaded} / ${progress.total}`;
+    case 'download':
+    case 'verify-cache':
+      return t(`model.progress.${progress.phase}`, { loaded: formatBytes(progress.loaded), total: formatBytes(progress.total) });
+    case 'load':
+    case 'prefill':
+      return t(`model.progress.${progress.phase}`, { loaded: progress.loaded, total: progress.total });
     case 'generate': {
-      const label = task === 'refine' ? '正在潤飾已遮蔽文字' : '正在辨識敏感區域';
-      return progress.loaded ? `${label} · ${progress.loaded} 步` : label;
+      const label = t(task === 'refine' ? 'model.progress.generateRefine' : 'model.progress.generateAnalyze');
+      const count = progress.loaded;
+      return count ? t(count === 1 ? 'model.progress.generateOne' : 'model.progress.generateCount', { label, count }) : label;
     }
-    case 'validate': return task === 'refine' ? '正在檢查潤飾格式' : '正在核對辨識結果';
+    case 'validate':
+      return t(task === 'refine' ? 'model.progress.validateRefine' : 'model.progress.validateAnalyze');
+    default:
+      return t(`model.progress.${progress.phase}`);
   }
 }

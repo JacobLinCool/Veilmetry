@@ -1,3 +1,4 @@
+import { ModelError } from '../errors';
 import type { ImagePoint, ImageQuad } from '@veilmetry/privacy-core';
 import { boundedQuad, enclosingBox, minimumRectangle, rectanglePoints, type QuadPoints, type RotatedRect } from './geometry';
 import { orderOcrLines } from './reading-order';
@@ -20,7 +21,7 @@ export function detectText(
   const binary = new Uint8Array(probabilities.length);
   for (let index = 0; index < binary.length; index += 1) {
     const score = probabilities[index]!;
-    if (!Number.isFinite(score)) throw new Error('OCR 文字偵測輸出包含非有限值。');
+    if (!Number.isFinite(score)) throw new ModelError('ocr-detection-output-invalid');
     binary[index] = Number(score > THRESHOLD);
   }
   const queue = new Int32Array(binary.length);

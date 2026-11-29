@@ -1,3 +1,4 @@
+import { ModelError } from '../errors';
 import type { ImageBox, ImageQuad } from '@veilmetry/privacy-core';
 import { enclosingBox, projectStrip, type CropGeometry } from './geometry';
 import type { Detection } from './detection';
@@ -34,7 +35,7 @@ interface Token {
 
 export function decodeCtc(probabilities: Float32Array, steps: number, dictionary: readonly string[]): readonly Token[] {
   const classes = dictionary.length;
-  if (probabilities.length !== steps * classes || steps < 1) throw new Error('OCR 字元辨識輸出與字典不符。');
+  if (probabilities.length !== steps * classes || steps < 1) throw new ModelError('ocr-recognition-output-invalid');
   const runs: { token: number; step: number; probability: number }[] = [];
   let previous = -1;
   for (let step = 0; step < steps; step += 1) {
@@ -48,7 +49,7 @@ export function decodeCtc(probabilities: Float32Array, steps: number, dictionary
         probability = candidate;
       }
     }
-    if (!Number.isFinite(probability)) throw new Error('OCR 字元辨識輸出包含非有限值。');
+    if (!Number.isFinite(probability)) throw new ModelError('ocr-recognition-output-invalid');
     if (best !== 0) {
       if (best !== previous) runs.push({ token: best, step, probability });
       else if (probability > runs.at(-1)!.probability) runs[runs.length - 1] = { token: best, step, probability };

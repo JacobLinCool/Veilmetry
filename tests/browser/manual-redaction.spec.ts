@@ -36,7 +36,7 @@ function withPrivateMetadata(png: Buffer, text: string): Buffer {
 }
 
 test('manual text protection, reveal and reset are reflected in the exported file', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   const original = 'Meet Alex Chen on Friday.';
   await page.getByTestId('start-text').click();
   await page.getByTestId('text-input').fill(original);
@@ -78,7 +78,7 @@ test('manual text protection, reveal and reset are reflected in the exported fil
 
 test('manual image coordinates produce an opaque PNG without source metadata', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('workspace-empty')).toBeVisible();
   const input = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
@@ -143,7 +143,7 @@ test('manual image coordinates produce an opaque PNG without source metadata', a
 });
 
 test('offline workspace drops ephemeral notes and restores only an explicitly saved copy', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
@@ -179,7 +179,7 @@ test('offline workspace drops ephemeral notes and restores only an explicitly sa
 
 test('profiles persist, preserve manual decisions, and copy only verified text', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await page.getByTestId('start-text').click();
   await page.getByTestId('text-input').fill('Name: Alex Chen');
   await selectText(page, 6, 15);
@@ -212,21 +212,21 @@ test('profiles persist, preserve manual decisions, and copy only verified text',
 });
 
 test('a stale tab cannot overwrite masks and a live tab refreshes its verified preview', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await page.getByTestId('start-text').click();
   await page.getByTestId('text-input').fill('Secret draft');
   await toggleSave(page);
   await expect(page.getByTestId('workspace-state')).toHaveAttribute('data-status', 'saved');
 
   const observer = await context.newPage();
-  await observer.goto('/');
+  await observer.goto('/zh-hant/');
   await observer.getByTestId('view-preview').click();
   await expect(observer.getByTestId('sanitized-text')).toHaveText('Secret draft');
 
   // Hold change notifications for one tab so the write transaction sees a genuinely stale revision.
   const stale = await context.newPage();
   await stale.addInitScript(() => { Object.defineProperty(window, 'BroadcastChannel', { value: undefined }); });
-  await stale.goto('/');
+  await stale.goto('/zh-hant/');
   await expect(stale.getByTestId('text-input')).toHaveValue('Secret draft');
 
   await selectText(page, 0, 6);
@@ -247,7 +247,7 @@ test('a stale tab cannot overwrite masks and a live tab refreshes its verified p
 
 test('detects hidden format controls without rewriting the verbatim export', async ({ page }) => {
   const source = 'Sec\u202eret\u200b ok';
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await page.getByTestId('start-text').click();
   await page.getByTestId('text-input').fill(source);
   await expect(page.getByTestId('hidden-format-warning')).toContainText('2 個隱藏字元');
@@ -281,7 +281,7 @@ test('upgrades legacy originals once into memory and removes their old disk copi
     request.onsuccess = () => { request.result.close(); resolve(); };
   }));
 
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('text-input')).toHaveValue('legacy original');
   await expect(page.getByText('1 筆舊版資料已移入目前工作階段', { exact: false })).toBeVisible();
   await expect(page.getByTestId('workspace-state')).toHaveAttribute('data-status', 'temporary');
@@ -293,7 +293,7 @@ test('upgrades legacy originals once into memory and removes their old disk copi
 });
 
 test('restores complete-empty and incomplete analysis outcomes distinctly', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect(page.getByTestId('workspace-empty')).toBeVisible();
   await page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -324,7 +324,7 @@ test('restores complete-empty and incomplete analysis outcomes distinctly', asyn
 });
 
 test('confirmed device cleanup removes work, model storage and offline assets within this PWA', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await page.getByTestId('start-text').click();
   await page.getByTestId('text-input').fill('reviewed original');
   await toggleSave(page);

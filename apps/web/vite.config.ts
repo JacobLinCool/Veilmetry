@@ -7,8 +7,16 @@ const base = process.env.VEILMETRY_BASE_PATH ?? '';
 if (base && !/^\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(base)) {
   throw new Error('VEILMETRY_BASE_PATH needs an absolute path without a trailing slash.');
 }
+const origin = new URL(process.env.VEILMETRY_SITE_ORIGIN ?? 'https://jacoblincool.github.io');
+if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.username || origin.password || origin.search || origin.hash) {
+  throw new Error('VEILMETRY_SITE_ORIGIN needs an HTTPS origin without a path, query or fragment.');
+}
 
 export default defineConfig({
+  define: {
+    __VEILMETRY_SITE_ORIGIN__: JSON.stringify(origin.origin),
+    __VEILMETRY_PUBLIC_BASE__: JSON.stringify(base),
+  },
   plugins: [tailwindcss(), sveltekit({
     adapter: adapter(),
     paths: { base: base as '' | `/${string}` },

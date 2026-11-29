@@ -1,3 +1,4 @@
+import { ModelError } from './errors';
 import type { ImageInput } from '@veilmetry/privacy-core';
 
 export interface ImageProcessorConfig {
@@ -15,7 +16,7 @@ const MAX_IMAGE_TOKENS = 512;
 
 export function imageDimensions(width: number, height: number, config: ImageProcessorConfig): [number, number] {
   if (Math.max(width, height) / Math.min(width, height) > 200) {
-    throw new Error('圖片長寬比超出本機模型範圍。');
+    throw new ModelError('image-aspect-ratio');
   }
   const factor = config.patch_size * config.merge_size;
   const minPixels = config.size.shortest_edge;
@@ -46,7 +47,7 @@ export function preprocessImage(input: ImageInput, config: ImageProcessorConfig)
   const sourceContext = source.getContext('2d');
   const output = new OffscreenCanvas(width, height);
   const context = output.getContext('2d', { willReadFrequently: true, alpha: false });
-  if (!sourceContext || !context) throw new Error('無法建立本機影像前處理畫布。');
+  if (!sourceContext || !context) throw new ModelError('image-preprocess-failed');
   sourceContext.putImageData(new ImageData(new Uint8ClampedArray(input.rgba), input.width, input.height), 0, 0);
   context.fillStyle = '#fff';
   context.fillRect(0, 0, width, height);

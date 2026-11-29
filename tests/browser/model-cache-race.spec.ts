@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const modelRevision = '66c9ffac70c3d986fe762cb59fb82372c58e97a9';
 
 test('model cache clear waits for its own pending storage measurement', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await page.evaluate(async (revision) => {
     const root = await navigator.storage.getDirectory();
     const cache = await root.getDirectoryHandle(`veilmetry-lfm-${revision}`, { create: true });
@@ -69,7 +69,7 @@ test('clearing local data during startup restarts the capability check', async (
     };
   });
 
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   const probeCount = () => page.evaluate(() => Reflect.get(window, 'probeCounter').count as number);
   await expect.poll(probeCount).toBe(1);
   await page.getByTestId('open-settings').click();

@@ -27,7 +27,7 @@ test('official LFM3-VL-2B runs text, tilted-image OCR and refinement locally', a
     };
   });
 
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 30_000 }).toBe(true);
   await page.getByTestId('open-settings').click();
   await page.getByTestId('model-settings').locator(':scope > summary').click();

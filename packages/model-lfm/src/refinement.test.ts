@@ -27,7 +27,7 @@ describe('refinement isolation and output format', () => {
     expect(() => verifyRedactedText(raw, { kind: 'text', regions: [] }, raw)).toThrow();
     const provider = new LfmBrowserProvider();
     await provider.prepare();
-    await expect(provider.refineRedacted(redacted as VerifiedRedactedText)).rejects.toThrow('已驗證');
+    await expect(provider.refineRedacted(redacted as VerifiedRedactedText)).rejects.toMatchObject({ code: 'refinement-input-unverified' });
     await expect(provider.refineRedacted(verified)).resolves.toEqual(redacted);
     expect(messages).toEqual([{ kind: 'prepare' }, { kind: 'refine', text: redacted.text }]);
     expect(JSON.stringify(messages)).not.toContain('Morpho');
@@ -66,7 +66,7 @@ describe('synthetic benchmark transport', () => {
     const fixture = { kind: 'text', text: 'sample only' } as const;
     await provider.prepare();
     await expect(provider.analyzeReport(fixture)).resolves.toEqual(report);
-    await expect(provider.analyzeSyntheticBenchmark(fixture, {} as { synthetic: true })).rejects.toThrow('合成');
+    await expect(provider.analyzeSyntheticBenchmark(fixture, {} as { synthetic: true })).rejects.toMatchObject({ code: 'benchmark-authorization-required' });
     await expect(provider.analyzeSyntheticBenchmark(fixture, { synthetic: true })).resolves.toEqual({ ...report, rawOutput });
     expect(commands.map(({ kind }) => kind)).toEqual(['prepare', 'analyze', 'analyze-synthetic-benchmark']);
     provider.dispose();

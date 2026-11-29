@@ -1,7 +1,8 @@
 import type { PrivacyAnnotation, PrivacyInput, TextInput } from '@veilmetry/privacy-core';
 import type { OcrRecognition } from './ocr/index';
+import type { ModelFailure } from './errors';
 
-export type ModelCapability = { supported: true } | { supported: false; reason: string };
+export type ModelCapability = { supported: true } | { supported: false; failure: ModelFailure };
 
 export type ModelProgress =
   | { phase: 'download' | 'verify-cache' | 'load' | 'prefill'; loaded: number; total: number }
@@ -47,4 +48,4 @@ export type ModelResult =
   | { kind: 'analysis'; value: LfmAnalysisReport }
   | { kind: 'benchmark-analysis'; value: LfmSyntheticBenchmarkReport }
   | { kind: 'refined'; value: TextInput }
-  | { kind: 'error'; message: string };
+  | { kind: 'error'; failure: ModelFailure };

@@ -6,10 +6,15 @@ export type WorkspaceAnalysis =
   | { readonly status: 'incomplete'; readonly issueCount: number; readonly issueCodes?: readonly LfmAnalysisReport['issues'][number]['code'][] };
 
 type WorkspaceSource = { kind: 'text'; text: string } | { kind: 'image'; file: File };
+export type GeneratedWorkspaceTitle =
+  | { kind: 'untitled-text' | 'untitled-image' | 'shared-text' | 'shared-image' | 'example-text' }
+  | { kind: 'clipboard-image'; count: number; extension: string };
+
 type WorkspaceRecord = {
   id: string;
   revision: string;
   title: string;
+  generatedTitle?: GeneratedWorkspaceTitle;
   updatedAt: number;
   analysis: WorkspaceAnalysis;
   annotations: readonly PrivacyAnnotation[];
@@ -31,7 +36,7 @@ type InboxEntry = { readonly token: string; readonly expiresAt: number; readonly
 
 export class WorkspaceConflict extends Error {
   constructor(readonly itemId: string) {
-    super('此項目已在其他分頁變更。');
+    super('The item changed in another tab.');
     this.name = 'WorkspaceConflict';
   }
 }
@@ -76,7 +81,7 @@ function openWorkspace(): Promise<IDBDatabase> {
     let blocked = false;
     request.onblocked = () => {
       blocked = true;
-      reject(new Error('請關閉其他工作區分頁以完成本機資料更新。'));
+      reject(new Error('Close other workspace tabs to finish updating local data.'));
     };
     request.onupgradeneeded = ({ oldVersion }) => {
       const database = request.result;
@@ -114,7 +119,7 @@ async function transact<T>(
   const database = await openWorkspace();
   const transaction = database.transaction(name, mode);
   return new Promise((resolve, reject) => {
-    transaction.onabort = () => reject(transaction.error ?? new Error('無法存取本機工作區。'));
+    transaction.onabort = () => reject(transaction.error ?? new Error('Could not access the local workspace.'));
     try {
       const request = action(transaction.objectStore(name));
       transaction.oncomplete = () => resolve(request.result);
@@ -159,7 +164,7 @@ async function editIfCurrent(
   return new Promise((resolve, reject) => {
     let failure: unknown;
     transaction.oncomplete = () => resolve();
-    transaction.onabort = () => reject(failure ?? transaction.error ?? new Error('無法存取本機工作區。'));
+    transaction.onabort = () => reject(failure ?? transaction.error ?? new Error('Could not access the local workspace.'));
     const request = store.get(id);
     request.onsuccess = () => {
       const current = request.result as StoredWorkspaceItem | undefined;
@@ -179,13 +184,13 @@ async function editIfCurrent(
 }
 
 export async function saveWorkspaceItem(item: StoredWorkspaceItem, expectedRevision?: string): Promise<void> {
-  if (!item.revision || item.revision === expectedRevision) throw new TypeError('工作區更新須提供新的版本識別碼。');
+  if (!item.revision || item.revision === expectedRevision) throw new TypeError('Workspace updates require a new revision.');
   await editIfCurrent(item.id, expectedRevision, (store) => { store.put(item); });
   notifyWorkspaceChanges([item.id]);
 }
 
 export async function deleteWorkspaceItem(id: string, expectedRevision: string): Promise<void> {
-  if (!expectedRevision) throw new TypeError('移除項目須提供版本識別碼。');
+  if (!expectedRevision) throw new TypeError('Item removal requires a revision.');
   await editIfCurrent(id, expectedRevision, (store) => { store.delete(id); });
   notifyWorkspaceChanges([id]);
 }
@@ -217,7 +222,7 @@ export async function stageWorkspaceShare(items: readonly StoredWorkspaceItem[],
   const entry: InboxEntry = { token, expiresAt: now + shareLifetime, items };
   await purgeExpiredShares(now);
   await transact('share-inbox', 'readwrite', (store) => {
-    if (!canStage()) throw new Error('此應用程式正在清除本機資料。');
+    if (!canStage()) throw new Error('The application is clearing local data.');
     return store.add(entry);
   });
   return token;
@@ -237,7 +242,7 @@ export async function clearWorkspaceData(): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction([...workspaceStores], 'readwrite');
     transaction.oncomplete = () => resolve();
-    transaction.onabort = () => reject(transaction.error ?? new Error('無法清除本機工作區。'));
+    transaction.onabort = () => reject(transaction.error ?? new Error('Could not clear the local workspace.'));
     for (const store of workspaceStores) transaction.objectStore(store).clear();
   });
   notifyWorkspaceChanges('clear');

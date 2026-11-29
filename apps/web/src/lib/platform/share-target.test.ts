@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { localize } from '../i18n';
+import { workspaceTitle } from '../workbench';
 import { workspaceItemsFromShare } from './share-target';
 
 describe('inbound sharing', () => {
@@ -32,12 +34,27 @@ describe('inbound sharing', () => {
     expect(workspaceItemsFromShare(form)[0]).toMatchObject({ text: '只有標題的分享' });
   });
 
+  it('localizes generated shared titles and preserves an explicitly shared title', () => {
+    const form = new FormData();
+    form.set('text', 'Share this note.');
+    let locale = 'zh-hant';
+    const i18n = localize(() => locale);
+    const [generated] = workspaceItemsFromShare(form);
+    expect(workspaceTitle(i18n, generated!)).toBe('分享的文字');
+
+    form.set('title', '分享的文字');
+    const [named] = workspaceItemsFromShare(form);
+    locale = 'en';
+    expect(workspaceTitle(i18n, generated!)).toBe('Shared text');
+    expect(workspaceTitle(i18n, named!)).toBe('分享的文字');
+  });
+
   it('rejects invalid files and an empty share before any storage', () => {
     const form = new FormData();
-    expect(() => workspaceItemsFromShare(form)).toThrow(/沒有可匯入/);
+    expect(() => workspaceItemsFromShare(form)).toThrow(/no importable/);
     form.set('images', new File(['bytes'], 'clip.gif', { type: 'image/gif' }));
-    expect(() => workspaceItemsFromShare(form)).toThrow(/PNG、JPEG 或 WebP/);
+    expect(() => workspaceItemsFromShare(form)).toThrow(/image-type/);
     form.set('images', new File([], 'photo.png', { type: 'image/png' }));
-    expect(() => workspaceItemsFromShare(form)).toThrow(/空白/);
+    expect(() => workspaceItemsFromShare(form)).toThrow(/image-empty/);
   });
 });

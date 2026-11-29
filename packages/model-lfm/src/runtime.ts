@@ -1,3 +1,4 @@
+import { ModelError } from './errors';
 import { Tokenizer } from '@huggingface/tokenizers';
 import type { PrivacyInput, TextInput } from '@veilmetry/privacy-core';
 import * as ort from 'onnxruntime-web/webgpu';
@@ -39,7 +40,7 @@ export async function loadRuntime(adapter: GPUAdapter, files: ReadonlyMap<AssetP
   report: (progress: ModelProgress) => void): Promise<LfmRuntime> {
   const file = (path: AssetPath): File => {
     const asset = files.get(path);
-    if (!asset) throw new Error('本機模型檔案不完整。');
+    if (!asset) throw new ModelError('asset-missing', { file: path });
     return asset;
   };
   const readJson = async <T>(path: AssetPath): Promise<T> => JSON.parse(await file(path).text()) as T;
@@ -77,7 +78,7 @@ export async function loadRuntime(adapter: GPUAdapter, files: ReadonlyMap<AssetP
     decoder = await create('decoder_q4f16', onGpu);
     for (const { input, output } of cacheSlots) {
       if (!decoder.inputNames.includes(input) || !decoder.outputNames.includes(output)) {
-        throw new Error('模型解碼器的快取介面與設定不符。');
+        throw new ModelError('model-contract-invalid');
       }
     }
     report({ phase: 'load', loaded: 3, total: 4 });
@@ -128,7 +129,7 @@ class LfmRuntime {
     const imageToken = this.config.image_token_id;
     const placeholderCount = prompt.filter((token) => token === imageToken).length;
     if (placeholderCount !== (input.kind === 'image' ? 1 : 0)) {
-      throw new Error('模型無法建立與輸入相符的影像提示。');
+      throw new ModelError('image-features-invalid');
     }
     const hidden = this.config.text_config.hidden_size;
     let imageValues: Float32Array = new Float32Array();
@@ -137,15 +138,15 @@ class LfmRuntime {
     try {
       if (features) {
         if (features.dims.length !== 2 || features.type !== 'float32' || features.dims[1] !== hidden) {
-          throw new Error('模型回傳的影像特徵不符合預期。');
+          throw new ModelError('image-features-invalid');
         }
         const count = features.dims[0]!;
-        if (count < 1 || !(features.data instanceof Float32Array)) throw new Error('模型未產生影像特徵。');
+        if (count < 1 || !(features.data instanceof Float32Array)) throw new ModelError('image-features-invalid');
         imageValues = features.data;
         imageTokenCount = count;
       }
       const ids = prompt.flatMap((token) => token === imageToken ? Array<number>(imageTokenCount).fill(imageToken) : [token]);
-      if (ids.length > MAX_PROMPT_TOKENS) throw new Error('輸入超出本機模型的單次分析長度。');
+      if (ids.length > MAX_PROMPT_TOKENS) throw new ModelError('input-too-long');
       const { output, capped } = await this.#generate(ids, imageValues, imageTokenCount, report, prefix);
       report({ phase: 'validate', loaded: 0 });
       return { ...lfmAnnotationTool.run({ input, output, capped, mode }), rawOutput: output };
@@ -158,10 +159,10 @@ class LfmRuntime {
     report({ phase: 'preprocess', loaded: 0 });
     const ids = this.tokenizer.encode(refinementPrompt(text), { add_special_tokens: false }).ids;
     if (ids.length > MAX_PROMPT_TOKENS || ids.includes(this.config.image_token_id)) {
-      throw new Error('已遮蔽文字超出本機模型的潤飾範圍。');
+      throw new ModelError('refinement-input-too-long');
     }
     const { output, capped } = await this.#generate(ids, new Float32Array(), 0, report);
-    if (capped) throw new Error('模型潤飾未在單次輸出限制內完成。');
+    if (capped) throw new ModelError('refinement-output-limit');
     report({ phase: 'validate', loaded: 0 });
     return decodeRefinement(output);
   }
@@ -235,7 +236,7 @@ class LfmRuntime {
         token = await step(chunk, imageCount);
         report({ phase: 'prefill', loaded: past, total: ids.length });
       }
-      if (imageOffset !== imageTokenCount) throw new Error('影像提示與模型特徵數量不符。');
+      if (imageOffset !== imageTokenCount) throw new ModelError('image-features-invalid');
       const generated: number[] = [];
       let decoded = prefix;
       let nextReportAt = performance.now() + 100;
@@ -271,13 +272,13 @@ function int64(values: number[], dims: number[]): Tensor {
 
 function greedyToken(logits: Tensor, vocab: number): number {
   if (!(logits.data instanceof Float32Array) || logits.data.length !== vocab) {
-    throw new Error('模型解碼器回傳非預期的分數向量。');
+    throw new ModelError('inference-output-invalid');
   }
   let topToken = 0;
   let topScore = -Infinity;
   for (let token = 0; token < logits.data.length; token += 1) {
     const score = logits.data[token]!;
-    if (!Number.isFinite(score)) throw new Error('裝置未能算出有效的模型分數。');
+    if (!Number.isFinite(score)) throw new ModelError('inference-output-invalid');
     if (score > topScore) {
       topScore = score;
       topToken = token;

@@ -1,3 +1,4 @@
+import { ModelError } from './errors';
 import {
   validateRegion,
   type ImageBox,
@@ -241,5 +242,5 @@ function resolveBox(width: number, height: number, box: unknown): ImageBox {
 }
 
 function invalidAnnotation(): Error {
-  return new Error('模型標註的類別、範圍或位置無法對應到原始輸入。');
+  return new ModelError('annotation-invalid');
 }

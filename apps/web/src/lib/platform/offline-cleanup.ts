@@ -1,4 +1,4 @@
-import { resolve } from '$app/paths';
+import { publicBase as base } from '../i18n/site';
 import { clearOfflineMessage, offlineCachePrefix } from './offline-cache-scope';
 
 async function stopCaching(worker: ServiceWorker): Promise<void> {
@@ -34,7 +34,6 @@ async function unregisterAppWorker(base: string): Promise<void> {
 }
 
 export async function clearOfflineResources(): Promise<void> {
-  const base = resolve('/').slice(0, -1);
   let workerError: unknown;
   try { await unregisterAppWorker(base); }
   catch (error) { workerError = error; }

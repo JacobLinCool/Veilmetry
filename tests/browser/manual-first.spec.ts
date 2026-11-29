@@ -9,7 +9,7 @@ test.use({
 });
 
 test('without a WebGPU adapter, start empty, select without revealing, undo a reveal, and export', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/zh-hant/');
   const findAdapter = () => page.evaluate(async () => {
     const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
     return Boolean(await gpu?.requestAdapter());

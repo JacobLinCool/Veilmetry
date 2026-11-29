@@ -28,7 +28,9 @@ describe('pinned model asset integrity', () => {
       close() { committed = true; },
       abort() { aborted = true; },
     });
-    await expect(chunks('d').pipeThrough(verifyAssetStream(abc, 'model', () => {})).pipeTo(sink())).rejects.toThrow('SHA-256');
+    await expect(chunks('d').pipeThrough(verifyAssetStream(abc, 'model', () => {})).pipeTo(sink())).rejects.toMatchObject({
+      code: 'asset-integrity-failed', params: { file: 'model' },
+    });
     expect(committed).toBe(false);
     expect(aborted).toBe(true);
     await chunks('c').pipeThrough(verifyAssetStream(abc, 'model', () => {})).pipeTo(sink());

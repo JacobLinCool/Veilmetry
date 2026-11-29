@@ -1,4 +1,4 @@
-import { LfmBrowserProvider, type ImageAnalysisMode } from '../packages/model-lfm/src/index';
+import { LfmBrowserProvider, ModelError, type ImageAnalysisMode } from '../packages/model-lfm/src/index';
 import { MODEL_ASSETS, MODEL_ID, MODEL_REVISION, type AssetPath } from '../packages/model-lfm/src/assets';
 import type { PrivacyInput } from '../packages/privacy-core/dist/index.js';
 
@@ -61,7 +61,7 @@ export const benchmark = {
   },
   async prepare(seed: boolean) {
     const capability = await provider.probe();
-    if (!capability.supported) throw new Error(capability.reason);
+    if (!capability.supported) throw new ModelError(capability.failure.code, capability.failure.params);
     const seedStart = performance.now();
     if (seed) await seedModelCache();
     const seedMs = seed ? performance.now() - seedStart : null;

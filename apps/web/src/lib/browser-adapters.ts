@@ -1,4 +1,5 @@
 import { verify, type ImageInput, type InputAdapter, type MaskPlan, type PrivacyInput, type TextInput } from '@veilmetry/privacy-core';
+import { PlatformError } from './platform/errors';
 import { IMAGE_ACCEPT, validateImageFile } from './platform/image-files';
 
 const maxImagePixels = 12_000_000;
@@ -18,15 +19,12 @@ export const imageAdapter = {
     try {
       bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
     } catch (cause) {
-      const message = file.type === 'image/jpeg'
-        ? '瀏覽器無法解碼這張 JPEG。請用裝置的照片工具重新匯出為 JPEG 或 PNG，再匯入。'
-        : '瀏覽器無法解碼這張圖片。請重新匯入可開啟的 PNG、JPEG 或 WebP。';
-      throw new Error(message, { cause });
+      throw new PlatformError(file.type === 'image/jpeg' ? 'image-decode-jpeg' : 'image-decode', { cause });
     }
     try {
       const { width, height } = bitmap;
       if (!width || !height || width * height > maxImagePixels) {
-        throw new Error('圖片像素上限為 1,200 萬，請先縮小圖片。');
+        throw new PlatformError('image-pixel-limit', { limit: { kind: 'pixels', value: maxImagePixels } });
       }
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -45,24 +43,24 @@ export function filesFromClipboard(event: ClipboardEvent): File[] {
 }
 
 export async function readClipboardImages(): Promise<File[]> {
-  if (!navigator.clipboard?.read) throw new Error('可使用系統貼上指令匯入剪貼簿圖片。');
+  if (!navigator.clipboard?.read) throw new PlatformError('clipboard-unavailable');
   const clipboard = await navigator.clipboard.read().catch(() => {
-    throw new Error('無法讀取剪貼簿。請允許讀取權限，或使用系統貼上指令。');
+    throw new PlatformError('clipboard-permission');
   });
   const files: File[] = [];
   for (const item of clipboard) {
     const type = clipboardImageTypes.find((format) => item.types.includes(format));
     if (!type) continue;
     const blob = await item.getType(type);
-    files.push(new File([blob], `剪貼簿圖片 ${files.length + 1}.${type.split('/')[1]}`, { type }));
+    files.push(new File([blob], `clipboard-image-${files.length + 1}.${type.split('/')[1]}`, { type }));
   }
-  if (!files.length) throw new Error('剪貼簿中沒有可匯入的圖片。');
+  if (!files.length) throw new PlatformError('clipboard-empty');
   return files;
 }
 
 function canvasContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('瀏覽器無法建立圖片畫布。');
+  if (!context) throw new PlatformError('canvas-unavailable');
   return context;
 }
 
@@ -81,7 +79,7 @@ export async function encodePng(image: ImageInput): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
-      else reject(new Error('無法產生 PNG 檔案。'));
+      else reject(new PlatformError('image-encoding'));
     }, 'image/png');
   });
 }
@@ -102,7 +100,7 @@ export type VerifiedOutput =
   | { kind: 'image'; file: File };
 
 export async function createVerifiedOutput(input: PrivacyInput, plan: MaskPlan, output: PrivacyInput): Promise<VerifiedOutput> {
-  if (!verify(input, plan, output)) throw new Error('遮蔽結果未通過驗證。');
+  if (!verify(input, plan, output)) throw new PlatformError('output-verification');
   if (output.kind === 'text') {
     return {
       kind: 'text', text: output.text,
@@ -121,7 +119,7 @@ export function canCopyOutput(kind: VerifiedOutput['kind']): boolean {
 }
 
 export async function copyOutput(output: VerifiedOutput): Promise<void> {
-  if (!canCopyOutput(output.kind)) throw new Error('此瀏覽器不支援複製此格式。');
+  if (!canCopyOutput(output.kind)) throw new PlatformError('clipboard-format');
   if (output.kind === 'text') {
     await navigator.clipboard.writeText(output.text);
     return;
@@ -140,7 +138,7 @@ export function canShareOutput(output: VerifiedOutput): boolean {
 }
 
 export async function shareOutput(output: VerifiedOutput): Promise<boolean> {
-  if (!canShareOutput(output)) throw new Error('此瀏覽器不支援分享此格式。');
+  if (!canShareOutput(output)) throw new PlatformError('share-format');
   try {
     await navigator.share(shareData(output));
     return true;
