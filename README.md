@@ -2,6 +2,8 @@
 
 Veilmetry 是分享前的本機隱私工作區。輸入文字或匯入圖片，手動遮蔽或用本機 AI 找敏感資訊，確認預覽後再輸出。沒有下載模型或裝置不支援 WebGPU 時，仍可手動完成整個流程。
 
+公開版部署在 GitHub Pages。 [開啟 Veilmetry](https://jacoblincool.github.io/Veilmetry/)
+
 ## 啟動與安裝
 
 ```sh
@@ -46,7 +48,7 @@ pnpm test:model
 
 `pnpm test:static` 使用最近一次的正式建置。`pnpm test:model` 需要本機 Google Chrome、可執行 FP16 的 WebGPU 裝置，以及足夠的網路與儲存空間。它會下載並使用固定版次的官方模型。
 
-將 `pnpm build` 產生的 `apps/web/build` 放到純靜態 HTTPS 主機。子路徑使用 `VEILMETRY_BASE_PATH=/Veilmetry pnpm build`。GitHub Pages 選用 GitHub Actions 後，可啟動倉庫的 **Release to GitHub Pages** 工作流程，使用它讀取的 Pages 路徑。`_headers` 提供可自訂回應標頭的主機設定範例。現有 Wasm 超過 Cloudflare Workers 預設的單檔上限，請見發布說明。GitHub Pages 的文件 `<meta>` 無法替 Worker 回應加上 CSP。部署範例與邊界見 [發布和隱私檢查](docs/release.md)。
+將 `pnpm build` 產生的 `apps/web/build` 放到純靜態 HTTPS 主機。子路徑使用 `VEILMETRY_BASE_PATH=/Veilmetry pnpm build`。本專案的 GitHub Pages 發布來源是 GitHub Actions，網站位於 `/Veilmetry/`。**Release to GitHub Pages** 工作流程以手動啟動，建置時使用 GitHub 回報的網站子路徑。`_headers` 提供可自訂回應標頭的主機設定範例。現有 Wasm 超過 Cloudflare Workers 預設的單檔上限，請見發布說明。GitHub Pages 的文件 `<meta>` 無法替 Worker 回應加上 CSP。部署範例與邊界見 [發布和隱私檢查](docs/release.md)。
 
 ## 獨立使用 Privacy Core
 

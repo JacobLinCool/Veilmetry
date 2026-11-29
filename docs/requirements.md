@@ -21,7 +21,8 @@
 | 潤飾語意與漏遮品質的一般化 | 部分完成 | 單則合成英文句子的成功改寫，以及遮蔽數、重複原始片段等拒絕測試。中英文跨格式的語意保留尚待評估。[真實模型測試](../tests/model/official-lfm.spec.ts) · [路線圖](roadmap.md) |
 | 保留手動流程、不同尺寸、深淺色及裝置狀態 | 完成 | Desktop、tablet、mobile 的 Chromium 操作、主題與離線流程。[操作測試](../tests/browser/workspace-responsive.spec.ts) |
 | GitHub Pages／靜態 HTTPS、CI、版本更新、授權與文件 | 完成 | 根路徑及專案子路徑的靜態驗證、GitHub Actions `actionlint`，另提供可加標頭的 Workers 設定。[發布工作流程](../.github/workflows/pages.yml) · [版本測試](../scripts/verify-web-release.mjs) · [模型授權](model-license.md) |
-| 正式網域與註冊表的實際發布 | 無法驗證 | 工作區已準備發布產物與工作流程，沒有可用的目標遠端部署或公共套件發行回執。[發布說明](release.md) |
+| GitHub Pages 及 GitHub Actions 實際發布 | 完成 | 公開專案子路徑已部署，主分支 CI 已通過。公開站的資源、Service Worker 和離線行為已用 Chrome 驗證。[發布說明](release.md) |
+| 公共套件註冊表發布 | 未完成 | 獨立 Core 套件可本機打包。未向註冊表發布。 |
 | 聯合分析及量化匿名程度的延伸契約 | 完成 | `JointPrivacyAnalyzer`、`PrivacyQuantifier` 的平台無關介面保留。[Core 契約](../packages/privacy-core/src/contracts.ts) |
 | 聯合或量化匿名估計實作 | 未完成 | 需要明確定義參考人口與威脅模式。[路線圖](roadmap.md) |
 | 中英文 Benchmark、座標配對、漏遮／過遮及真實結果 | 完成 | 22 筆合成圖文、固定規格、兩輪本機 WebGPU 原始結果與可重算計分。[規格](../benchmark/PROTOCOL.md) · [結果](../benchmark/RESULTS.md) |
