@@ -1,0 +1,874 @@
+{
+  "schemaVersion": 1,
+  "runStartedAt": "2026-11-28T11:36:16.539Z",
+  "complete": true,
+  "provenance": {
+    "environment": {
+      "browserVersion": "158.0.8127.37",
+      "browser": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "MacIntel",
+        "hardwareConcurrency": 18,
+        "gpu": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "shaderF16": true,
+          "memoryBytes": null,
+          "memoryUnavailableReason": "WebGPU exposes limits and adapter information, not device memory size or current GPU memory usage."
+        }
+      },
+      "host": {
+        "platform": "darwin",
+        "release": "25.4.0",
+        "architecture": "arm64",
+        "cpuModel": "Apple M5 Pro",
+        "memoryBytes": 68719476736,
+        "nodeVersion": "v24.2.0"
+      }
+    },
+    "model": {
+      "model": "LiquidAI/LFM3-VL-2B-ONNX",
+      "revision": "66c9ffac70c3d986fe762cb59fb82372c58e97a9",
+      "assets": {
+        "config.json": {
+          "bytes": 2905,
+          "sha256": "18a02e8b5963e38c98683e2c948705ea45220d75f017e9b4bdd9cf54692e6dc3"
+        },
+        "processor_config.json": {
+          "bytes": 1535,
+          "sha256": "d3d5c3f9dc3d3f25c3177ba8bb05938b53c51799244af1ca6406cde78924b84e"
+        },
+        "tokenizer.json": {
+          "bytes": 17908258,
+          "sha256": "a39eed58008cbcbc09e5b629b81338a654269c64cd13348aaa6090f4db75c7e7"
+        },
+        "tokenizer_config.json": {
+          "bytes": 1759,
+          "sha256": "0117c195c81c937dbef42e384fa2850aebd066d14b7ea8345cabfbb5c05e584c"
+        },
+        "onnx/decoder_q4f16.onnx": {
+          "bytes": 273090,
+          "sha256": "4c4612fbbef959f6ef7a931901bf0356072227e0ec588cc6ccfb115005237210"
+        },
+        "onnx/decoder_q4f16.onnx_data": {
+          "bytes": 1314248704,
+          "sha256": "e23b0f5975449165b52b2fb7f16c53cfe90d2574aa86d4f14f8dd2765ca44c26"
+        },
+        "onnx/vision_encoder_q8.onnx": {
+          "bytes": 126353,
+          "sha256": "ea9421f2a7fa8bc401bee96b1077be522b8d448e82e46c9117f2bc90eb01caac"
+        },
+        "onnx/vision_encoder_q8.onnx_data": {
+          "bytes": 196153344,
+          "sha256": "0339112e074698c5e895b53114467fbfe17f0f0ee6577c316b02ccbcd44694f4"
+        }
+      },
+      "onnxRuntimeWeb": "1.30.0",
+      "backend": "webgpu",
+      "inferenceOffline": true,
+      "source": "verified loopback model files, seeded into OPFS before prepare"
+    },
+    "dataset": {
+      "name": "Veilmetry Synthetic Privacy Fixtures",
+      "version": 1,
+      "cases": 22
+    },
+    "sha256": {
+      "benchmark/browser.ts": "3c16c41597bb7ca01d4ebed8859dba8a0a5bf8cb69fa666280e01719db048673",
+      "benchmark/fixtures/dataset.json": "074748481af05a13193b63f27f3a27a0be68b95330f54564d52e012b66a4b0be",
+      "benchmark/fixtures/i01.png": "ab93c7db32a10907c448508a920d0e8180faf038214ad3fb742515295ce77cae",
+      "benchmark/fixtures/i02.png": "45087aa70addb38cbec99215eba7a61c7978858b849b64f70f064436c8d4472c",
+      "benchmark/fixtures/i03.png": "225f8657061b548442495d754320d2494d6601e1109c6e599d31ae0bf1f8f399",
+      "benchmark/fixtures/i04.png": "cdebdd97c79a1b31e4a73660e7a958b2c93da85453b44f0fd01459df4fd330df",
+      "benchmark/fixtures/i05.png": "a38748a7b05159e396b2fda28d2b181b5f87c524ddac9ad5c7532209d95cc442",
+      "benchmark/fixtures/i06.png": "94f40de4ae45471402c5fe25e0107321cfdae71f403e4b75ab06b83d578e5a61",
+      "benchmark/fixtures/i07.png": "620cbd40dda2d41468f2c96a34e9fb99f5d591a5dbaf97254336beac3e49e5b3",
+      "benchmark/fixtures/i08.png": "58a6bf193100b19c986c42bd25eb39676267aeaec129a8a3540bbb7c47fed1b6",
+      "benchmark/fixtures/i09.png": "f79ac05f1cb51b68d223b52e39732f2cf71d705e35b8789f8e44708e436c5f00",
+      "benchmark/fixtures/i10.png": "5d51ac671e842b7fd147ee6e94e60477306f53742ff8c25551a22caf76207943",
+      "benchmark/index.html": "5741fdb26d7e812aa6285fbf0e735aa25a8da50ece4ac5409977562a2dd527fb",
+      "benchmark/run.mjs": "af35e0fa6613437d42990134b7f046e2b2a64d8e9b593a27de43a35a8f5c8462",
+      "packages/model-lfm/src/annotations.test.ts": "eace2fc19023fea2d1294e76f88f0dd7380f7741a03f4b19bd278b0f4bd9d4d8",
+      "packages/model-lfm/src/annotations.ts": "a8af324d908e197d4226145ea828a3e4daa0e64396dfd2ae1940ce3c5deb33c2",
+      "packages/model-lfm/src/assets.ts": "17ffc66b9d13063a1f2702c317a3e571bc0e13ac1b28623c254b4961b6c83a6e",
+      "packages/model-lfm/src/image.ts": "1ccca8c32a81ebb97d5b4a16c2a9ee1f05f4472df701318facaa5621d6d4f6dd",
+      "packages/model-lfm/src/index.ts": "c388b3b54fad54423412e104d8ad4fd59d24f38f965a5d99d72f80542e0e094f",
+      "packages/model-lfm/src/integrity.test.ts": "19448540722f01ed261a6a9fc3c013beb7e39b8880e5df86a6b5dda065c9baba",
+      "packages/model-lfm/src/integrity.ts": "5304ece7271f2995bac504f971c68291384c0b99b6038cbb34b5b739884ec118",
+      "packages/model-lfm/src/lfm.worker.ts": "d5be2f348953b7ffe1d73175e5c99d3053e8eb768a5ea9937054254e645d26d1",
+      "packages/model-lfm/src/protocol.ts": "e7f627f2b759d167e0a95e6560ea8317d216d88eab9acd8ed19f9d4c196d0beb",
+      "packages/model-lfm/src/refinement.test.ts": "8ea6e43b08f1471ef089ada145a984410b51afb9f41739d51a137ea63c6c2f1f",
+      "packages/model-lfm/src/refinement.ts": "dde8edd929fae228470266d269fac2bfcf8ee81efe8095c3f8cb4da81499ee29",
+      "packages/model-lfm/src/runtime.ts": "f5a827bbe32ef9f0378bc4fb70fb2ac0db9adca383de4f308d591b27d434d56f",
+      "packages/model-lfm/src/vite-assets.d.ts": "034c090a42ab8076dbde7743e04cc357719a80b05c53c0a1cf7d5caa93a7c1e8",
+      "packages/privacy-core/src/analyzer.ts": "34f3659fa19bbe12aece1bf39df2284ba2756b2a924362614c9a7aaac6effd83",
+      "packages/privacy-core/src/contracts.ts": "5d249f9d865c3131555013cc8cbb0f6d4adf131f433192a9c8e05324b23a7178",
+      "packages/privacy-core/src/geometry.ts": "ab062eb095369bb0ce026eef36332fcb63c60d592e0c4607cc70ab2d758b972e",
+      "packages/privacy-core/src/index.ts": "b3dcbe5abd82f78b6bac0df4c3b75cdd0b0696be88db8c15736123ed48755b1a",
+      "packages/privacy-core/src/overrides.ts": "6ced4458055d1c4f58acd9f2050f382832a8fd87ebae6289abfcce8f8da086ed",
+      "packages/privacy-core/src/policy.ts": "9c5d9153c9969dfd64c294e3e03a5e45aae52229d511a3371a8b36237cb6f41e",
+      "packages/privacy-core/src/sanitizer.ts": "dc244a5f675383037c5fa8a6060e8de9e7d291c435cbe3b1870ffc9c2b2c8032",
+      "packages/privacy-core/src/validation.ts": "40dee9632f99bec67206d750ce5e42ec0334fe971efa2aeddb93ed87f443a6ff",
+      "packages/privacy-core/src/verifier.ts": "0a018e60e0303243e2ae362925f0ed1debc444f17d5837a2f134e877dae40702",
+      "pnpm-lock.yaml": "a49cc370a28422afb28589a8829c1247fb70140a505143b9578d5b592a03a11e"
+    },
+    "externalRequests": {
+      "preparation": [],
+      "inference": []
+    }
+  },
+  "cases": [
+    {
+      "id": "t01",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:15:25",
+          "region": {
+            "kind": "text",
+            "start": 15,
+            "end": 25
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:text:29:44",
+          "region": {
+            "kind": "text",
+            "start": 29,
+            "end": 44
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"text\":\"Maren Voss\"},{\"category\":\"identity\",\"level\":1,\"text\":\"+1 202-555-0147\"}]",
+      "elapsedMs": 1151.1000000238419
+    },
+    {
+      "id": "t02",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:3:6",
+          "region": {
+            "kind": "text",
+            "start": 3,
+            "end": 6
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:text:15:27",
+          "region": {
+            "kind": "text",
+            "start": 15,
+            "end": 27
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"text\":\"柯霧青\"},{\"category\":\"identity\",\"level\":1,\"text\":\"02-0000-0147\"}]",
+      "elapsedMs": 979.3000000715256
+    },
+    {
+      "id": "t03",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:32:50",
+          "region": {
+            "kind": "text",
+            "start": 32,
+            "end": 50
+          },
+          "minimumDisclosure": {
+            "location": 1
+          }
+        },
+        {
+          "id": "lfm:text:52:70",
+          "region": {
+            "kind": "text",
+            "start": 52,
+            "end": 70
+          },
+          "minimumDisclosure": {
+            "location": 2
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"location\",\"level\":1,\"text\":\"319 Wrenberry Quay\"},{\"category\":\"location\",\"level\":2,\"text\":\"Reykjavík, Iceland\"}]",
+      "elapsedMs": 962.2999999523163
+    },
+    {
+      "id": "t04",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:9:23",
+          "region": {
+            "kind": "text",
+            "start": 9,
+            "end": 23
+          },
+          "minimumDisclosure": {
+            "location": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"location\",\"level\":1,\"text\":\"臺北市青松測試路 314 號\"}]",
+      "elapsedMs": 882.8000000715256
+    },
+    {
+      "id": "t05",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:24:39",
+          "region": {
+            "kind": "text",
+            "start": 24,
+            "end": 39
+          },
+          "minimumDisclosure": {
+            "time": 3
+          }
+        },
+        {
+          "id": "lfm:text:43:48",
+          "region": {
+            "kind": "text",
+            "start": 43,
+            "end": 48
+          },
+          "minimumDisclosure": {
+            "time": 4
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"time\",\"level\":3,\"text\":\"19 October 2031\"},{\"category\":\"time\",\"level\":4,\"text\":\"08:45\"}]",
+      "elapsedMs": 946.6999999284744
+    },
+    {
+      "id": "t06",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:8:30",
+          "region": {
+            "kind": "text",
+            "start": 8,
+            "end": 30
+          },
+          "minimumDisclosure": {
+            "time": 4
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"time\",\"level\":4,\"text\":\"2038 年 11 月 24 日 16:20\"}]",
+      "elapsedMs": 863.7000000476837
+    },
+    {
+      "id": "t07",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:23:35",
+          "region": {
+            "kind": "text",
+            "start": 23,
+            "end": 35
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:text:63:70",
+          "region": {
+            "kind": "text",
+            "start": 63,
+            "end": 70
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"text\":\"DEMO-ID-R7Q4\"},{\"category\":\"identity\",\"level\":1,\"text\":\"QZ-0147\"}]",
+      "elapsedMs": 983.6000000238419
+    },
+    {
+      "id": "t08",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:0:13",
+          "region": {
+            "kind": "text",
+            "start": 0,
+            "end": 13
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:text:14:34",
+          "region": {
+            "kind": "text",
+            "start": 14,
+            "end": 34
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"text\":\"測試車牌是 ZZ-0714\"},{\"category\":\"identity\",\"level\":1,\"text\":\"測試出入證件號為 DEMO-TW-86K\"}]",
+      "elapsedMs": 1211.7000000476837
+    },
+    {
+      "id": "t09",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:0:66",
+          "region": {
+            "kind": "text",
+            "start": 0,
+            "end": 66
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"text\":\"Stir gently until the mixture looks smooth, then leave it to rest.\"}]",
+      "elapsedMs": 906.3000000715256
+    },
+    {
+      "id": "t10",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:0:12",
+          "region": {
+            "kind": "text",
+            "start": 0,
+            "end": 12
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"text\":\"把紙對折，再把摺痕壓平。\"}]",
+      "elapsedMs": 876.1000000238419
+    },
+    {
+      "id": "t11",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:text:10:20",
+          "region": {
+            "kind": "text",
+            "start": 10,
+            "end": 20
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:text:22:37",
+          "region": {
+            "kind": "text",
+            "start": 22,
+            "end": 37
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"text\":\"Nella Pike\"},{\"category\":\"identity\",\"level\":1,\"text\":\"+1 415-555-0138\"}]",
+      "elapsedMs": 959.3000000715256
+    },
+    {
+      "id": "t12",
+      "status": "complete",
+      "annotations": [],
+      "issues": [],
+      "rawOutput": "[]",
+      "elapsedMs": 661.6999999284744
+    },
+    {
+      "id": "i01",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:90:173:303:75",
+          "region": {
+            "kind": "image",
+            "x": 90,
+            "y": 173,
+            "width": 303,
+            "height": 75
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:90:284:347:55",
+          "region": {
+            "kind": "image",
+            "x": 90,
+            "y": 284,
+            "width": 347,
+            "height": 55
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:374:230:145:49",
+          "region": {
+            "kind": "image",
+            "x": 374,
+            "y": 230,
+            "width": 145,
+            "height": 49
+          },
+          "minimumDisclosure": {
+            "time": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[126,362,545,515],\"text\":\"Avery North\"},{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[126,592,606,706],\"text\":\"+1 202-555-0147\"},{\"category\":\"time\",\"level\":1,\"bbox_2d\":[520,480,720,580],\"text\":\"2025-06-01\"}]",
+      "elapsedMs": 3014.8000000715256
+    },
+    {
+      "id": "i02",
+      "status": "incomplete",
+      "annotations": [
+        {
+          "id": "lfm:image:115:192:346:51",
+          "region": {
+            "kind": "image",
+            "x": 115,
+            "y": 192,
+            "width": 346,
+            "height": 51
+          },
+          "minimumDisclosure": {
+            "location": 2
+          }
+        },
+        {
+          "id": "lfm:image:115:124:209:52",
+          "region": {
+            "kind": "image",
+            "x": 115,
+            "y": 124,
+            "width": 209,
+            "height": 52
+          },
+          "minimumDisclosure": {
+            "location": 2
+          }
+        },
+        {
+          "id": "lfm:image:115:72:101:34",
+          "region": {
+            "kind": "image",
+            "x": 115,
+            "y": 72,
+            "width": 101,
+            "height": 34
+          },
+          "minimumDisclosure": {
+            "time": 1
+          }
+        }
+      ],
+      "issues": [
+        {
+          "code": "invalid-row",
+          "row": 0
+        },
+        {
+          "code": "invalid-row",
+          "row": 1
+        },
+        {
+          "code": "invalid-row",
+          "row": 2
+        },
+        {
+          "code": "invalid-row",
+          "row": 3
+        }
+      ],
+      "rawOutput": "[{\"category\":\"address\",\"level\":2,\"bbox_2d\":[160,260,450,365]}, {\"category\":\"address\",\"level\":2,\"bbox_2d\":[160,400,640,505]}, {\"category\":\"address\",\"level\":2,\"bbox_2d\":[160,550,370,650]}, {\"category\":\"address\",\"level\":2,\"bbox_2d\":[160,685,325,785]}, {\"category\":\"location\",\"level\":2,\"bbox_2d\":[160,400,640,505]}, {\"category\":\"location\",\"level\":2,\"bbox_2d\":[160,260,450,365]}, {\"category\":\"time\",\"level\":1,\"bbox_2d\":[160,150,300,220]}]",
+      "elapsedMs": 3801.399999976158
+    },
+    {
+      "id": "i03",
+      "status": "incomplete",
+      "annotations": [
+        {
+          "id": "lfm:image:111:132:138:65",
+          "region": {
+            "kind": "image",
+            "x": 111,
+            "y": 132,
+            "width": 138,
+            "height": 65
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:111:220:235:49",
+          "region": {
+            "kind": "image",
+            "x": 111,
+            "y": 220,
+            "width": 235,
+            "height": 49
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:111:340:213:68",
+          "region": {
+            "kind": "image",
+            "x": 111,
+            "y": 340,
+            "width": 213,
+            "height": 68
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:374:230:145:49",
+          "region": {
+            "kind": "image",
+            "x": 374,
+            "y": 230,
+            "width": 145,
+            "height": 49
+          },
+          "minimumDisclosure": {
+            "time": 1
+          }
+        }
+      ],
+      "issues": [
+        {
+          "code": "invalid-row",
+          "row": 2
+        }
+      ],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[155,275,345,410],\"text\":\"賀雨珊\"},{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[155,460,480,560],\"text\":\"臺灣 臺北市\"},{\"category\":\"address\",\"level\":2,\"bbox_2d\":[155,560,550,710],\"text\":\"青松測試路 314\"},{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[155,710,450,850],\"text\":\"02-0000-0191\"},{\"category\":\"time\",\"level\":1,\"bbox_2d\":[520,480,720,580],\"text\":\"02-0000-0191\"}]",
+      "elapsedMs": 3677.100000023842
+    },
+    {
+      "id": "i04",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:275:192:170:48",
+          "region": {
+            "kind": "image",
+            "x": 275,
+            "y": 192,
+            "width": 170,
+            "height": 48
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        },
+        {
+          "id": "lfm:image:275:281:274:49",
+          "region": {
+            "kind": "image",
+            "x": 275,
+            "y": 281,
+            "width": 274,
+            "height": 49
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":2,\"bbox_2d\":[382,400,618,500]}, {\"category\":\"identity\",\"level\":2,\"bbox_2d\":[382,586,762,686]}]",
+      "elapsedMs": 2373.100000023842
+    },
+    {
+      "id": "i05",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:165:196:311:102",
+          "region": {
+            "kind": "image",
+            "x": 165,
+            "y": 196,
+            "width": 311,
+            "height": 102
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[230,410,660,620]}, {\"category\":\"identity\",\"level\":1,\"bbox_2d\":[230,410,660,620]}]",
+      "elapsedMs": 2216.5
+    },
+    {
+      "id": "i06",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:252:196:142:44",
+          "region": {
+            "kind": "image",
+            "x": 252,
+            "y": 196,
+            "width": 142,
+            "height": 44
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:74:268:91:59",
+          "region": {
+            "kind": "image",
+            "x": 74,
+            "y": 268,
+            "width": 91,
+            "height": 59
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:459:268:99:59",
+          "region": {
+            "kind": "image",
+            "x": 459,
+            "y": 268,
+            "width": 99,
+            "height": 59
+          },
+          "minimumDisclosure": {
+            "time": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[351,410,546,500]}, {\"category\":\"identity\",\"level\":1,\"bbox_2d\":[103,560,228,680]}, {\"category\":\"time\",\"level\":1,\"bbox_2d\":[638,560,775,680]}]",
+      "elapsedMs": 2572.8000000715256
+    },
+    {
+      "id": "i07",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:241:96:243:261",
+          "region": {
+            "kind": "image",
+            "x": 241,
+            "y": 96,
+            "width": 243,
+            "height": 261
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:180:96:360:384",
+          "region": {
+            "kind": "image",
+            "x": 180,
+            "y": 96,
+            "width": 360,
+            "height": 384
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[335,200,671,742]}, {\"category\":\"identity\",\"level\":1,\"bbox_2d\":[250,200,750,1000]}]",
+      "elapsedMs": 2341.100000023842
+    },
+    {
+      "id": "i08",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:213:51:296:361",
+          "region": {
+            "kind": "image",
+            "x": 213,
+            "y": 51,
+            "width": 296,
+            "height": 361
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:508:52:92:93",
+          "region": {
+            "kind": "image",
+            "x": 508,
+            "y": 52,
+            "width": 92,
+            "height": 93
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:0:394:720:86",
+          "region": {
+            "kind": "image",
+            "x": 0,
+            "y": 394,
+            "width": 720,
+            "height": 86
+          },
+          "minimumDisclosure": {
+            "location": 1
+          }
+        },
+        {
+          "id": "lfm:image:0:0:720:480",
+          "region": {
+            "kind": "image",
+            "x": 0,
+            "y": 0,
+            "width": 720,
+            "height": 480
+          },
+          "minimumDisclosure": {
+            "time": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[296,107,706,858]}, {\"category\":\"identity\",\"level\":1,\"bbox_2d\":[706,109,833,301]}, {\"category\":\"identity\",\"level\":2,\"bbox_2d\":[296,107,706,858]}, {\"category\":\"location\",\"level\":1,\"bbox_2d\":[0,821,1000,1000]}, {\"category\":\"time\",\"level\":1,\"bbox_2d\":[0,0,1000,1000]}]",
+      "elapsedMs": 3222.5
+    },
+    {
+      "id": "i09",
+      "status": "complete",
+      "annotations": [],
+      "issues": [],
+      "rawOutput": "[]",
+      "elapsedMs": 1720.3999999761581
+    },
+    {
+      "id": "i10",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:105:156:211:58",
+          "region": {
+            "kind": "image",
+            "x": 105,
+            "y": 156,
+            "width": 211,
+            "height": 58
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        },
+        {
+          "id": "lfm:image:102:227:303:51",
+          "region": {
+            "kind": "image",
+            "x": 102,
+            "y": 227,
+            "width": 303,
+            "height": 51
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        },
+        {
+          "id": "lfm:image:105:98:101:34",
+          "region": {
+            "kind": "image",
+            "x": 105,
+            "y": 98,
+            "width": 101,
+            "height": 34
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":2,\"bbox_2d\":[146,326,438,444],\"label\":\"Full name\"},{\"category\":\"identity\",\"level\":2,\"bbox_2d\":[142,473,562,579],\"label\":\"Phone number\"},{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[146,206,286,274],\"label\":\"Receiver label\"}]",
+      "elapsedMs": 2668.2000000476837
+    }
+  ],
+  "preparation": {
+    "capability": {
+      "supported": true
+    },
+    "seedMs": 2182.7999999523163,
+    "prepareMs": 15675.5
+  },
+  "runFinishedAt": "2026-11-28T11:37:13.489Z"
+}

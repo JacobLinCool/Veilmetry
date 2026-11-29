@@ -1,0 +1,2464 @@
+{
+  "evidence": {
+    "rawSha256": "41c7767f83d19d7460f93b45871e339f503934bebd8d4dbd575a7145dc9fb596",
+    "scorerSha256": "2cf5a7c911b7b5f0f3496b2655074ad2992a0e08a3d30f30bfcd2e5ff0649f49"
+  },
+  "model": "LiquidAI/LFM3-VL-2B-ONNX",
+  "modelRevision": "66c9ffac70c3d986fe762cb59fb82372c58e97a9",
+  "runStartedAt": "2026-11-28T11:36:16.539Z",
+  "dataset": {
+    "name": "Veilmetry Synthetic Privacy Fixtures",
+    "version": 1,
+    "cases": 22
+  },
+  "byModality": {
+    "text": {
+      "count": 12,
+      "statuses": {
+        "complete": 12,
+        "incomplete": 0,
+        "runtime-error": 0
+      },
+      "primary": {
+        "tp": 9,
+        "fp": 9,
+        "fn": 19,
+        "precision": 0.5,
+        "recall": 0.32142857142857145,
+        "f1": 0.391304347826087,
+        "ordinalExact": 0.5555555555555556,
+        "ordinalMaeLevels": 0.6666666666666666
+      },
+      "overlapIou50": {
+        "tp": 13,
+        "fp": 5,
+        "fn": 15,
+        "precision": 0.7222222222222222,
+        "recall": 0.4642857142857143,
+        "f1": 0.5652173913043478,
+        "ordinalExact": 0.5384615384615384,
+        "ordinalMaeLevels": 0.6153846153846154
+      },
+      "primaryByCategory": {
+        "identity": {
+          "tp": 8,
+          "fp": 4,
+          "fn": 3,
+          "precision": 0.6666666666666666,
+          "recall": 0.7272727272727273,
+          "f1": 0.6956521739130435,
+          "ordinalExact": 0.625,
+          "ordinalMaeLevels": 0.375
+        },
+        "location": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 8,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "ordinalExact": null,
+          "ordinalMaeLevels": null
+        },
+        "time": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.3333333333333333,
+          "recall": 0.1111111111111111,
+          "f1": 0.16666666666666666,
+          "ordinalExact": 0,
+          "ordinalMaeLevels": 3
+        }
+      },
+      "primaryByLanguage": {
+        "en": {
+          "tp": 7,
+          "fp": 4,
+          "fn": 7,
+          "precision": 0.6363636363636364,
+          "recall": 0.5,
+          "f1": 0.56,
+          "ordinalExact": 0.5714285714285714,
+          "ordinalMaeLevels": 0.7142857142857143
+        },
+        "zh-Hant": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 12,
+          "precision": 0.2857142857142857,
+          "recall": 0.14285714285714285,
+          "f1": 0.19047619047619047,
+          "ordinalExact": 0.5,
+          "ordinalMaeLevels": 0.5
+        }
+      },
+      "masks": {
+        "level-0": {
+          "policy": {
+            "identity": 0,
+            "location": 0,
+            "time": 0
+          },
+          "totalUnits": 603,
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0,
+          "leakage": null,
+          "overRedaction": 0
+        },
+        "level-1": {
+          "policy": {
+            "identity": 1,
+            "location": 1,
+            "time": 1
+          },
+          "totalUnits": 603,
+          "goldUnits": 100,
+          "predictedUnits": 227,
+          "leakedUnits": 15,
+          "overRedactedUnits": 142,
+          "leakage": 0.15,
+          "overRedaction": 0.2823061630218688
+        },
+        "level-2": {
+          "policy": {
+            "identity": 2,
+            "location": 2,
+            "time": 2
+          },
+          "totalUnits": 603,
+          "goldUnits": 149,
+          "predictedUnits": 245,
+          "leakedUnits": 22,
+          "overRedactedUnits": 118,
+          "leakage": 0.1476510067114094,
+          "overRedaction": 0.2599118942731278
+        },
+        "level-3": {
+          "policy": {
+            "identity": 3,
+            "location": 3,
+            "time": 3
+          },
+          "totalUnits": 603,
+          "goldUnits": 170,
+          "predictedUnits": 260,
+          "leakedUnits": 22,
+          "overRedactedUnits": 112,
+          "leakage": 0.12941176470588237,
+          "overRedaction": 0.2586605080831409
+        },
+        "level-4": {
+          "policy": {
+            "identity": 4,
+            "location": 4,
+            "time": 4
+          },
+          "totalUnits": 603,
+          "goldUnits": 187,
+          "predictedUnits": 287,
+          "leakedUnits": 10,
+          "overRedactedUnits": 110,
+          "leakage": 0.053475935828877004,
+          "overRedaction": 0.2644230769230769
+        },
+        "default": {
+          "policy": {
+            "identity": 4,
+            "location": 2,
+            "time": 2
+          },
+          "totalUnits": 603,
+          "goldUnits": 149,
+          "predictedUnits": 245,
+          "leakedUnits": 22,
+          "overRedactedUnits": 118,
+          "leakage": 0.1476510067114094,
+          "overRedaction": 0.2599118942731278
+        }
+      },
+      "elapsedMs": {
+        "medianNearestRank": 946.6999999284744,
+        "p95NearestRank": 1211.7000000476837
+      }
+    },
+    "image": {
+      "count": 10,
+      "statuses": {
+        "complete": 8,
+        "incomplete": 2,
+        "runtime-error": 0
+      },
+      "primary": {
+        "tp": 11,
+        "fp": 14,
+        "fn": 14,
+        "precision": 0.44,
+        "recall": 0.44,
+        "f1": 0.44,
+        "ordinalExact": 0.45454545454545453,
+        "ordinalMaeLevels": 0.5454545454545454
+      },
+      "primaryByCategory": {
+        "identity": {
+          "tp": 10,
+          "fp": 7,
+          "fn": 2,
+          "precision": 0.5882352941176471,
+          "recall": 0.8333333333333334,
+          "f1": 0.6896551724137931,
+          "ordinalExact": 0.4,
+          "ordinalMaeLevels": 0.6
+        },
+        "location": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.3333333333333333,
+          "recall": 0.1111111111111111,
+          "f1": 0.16666666666666666,
+          "ordinalExact": 1,
+          "ordinalMaeLevels": 0
+        },
+        "time": {
+          "tp": 0,
+          "fp": 5,
+          "fn": 4,
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "ordinalExact": null,
+          "ordinalMaeLevels": null
+        }
+      },
+      "primaryByLanguage": {
+        "en": {
+          "tp": 8,
+          "fp": 4,
+          "fn": 4,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1": 0.6666666666666666,
+          "ordinalExact": 0.625,
+          "ordinalMaeLevels": 0.375
+        },
+        "mixed": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.3333333333333333,
+          "recall": 0.2,
+          "f1": 0.25,
+          "ordinalExact": 0,
+          "ordinalMaeLevels": 1
+        },
+        "none": {
+          "tp": 1,
+          "fp": 5,
+          "fn": 1,
+          "precision": 0.16666666666666666,
+          "recall": 0.5,
+          "f1": 0.25,
+          "ordinalExact": 0,
+          "ordinalMaeLevels": 1
+        },
+        "zh-Hant": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 5,
+          "precision": 0.25,
+          "recall": 0.16666666666666666,
+          "f1": 0.2,
+          "ordinalExact": 0,
+          "ordinalMaeLevels": 1
+        }
+      },
+      "masks": {
+        "level-0": {
+          "policy": {
+            "identity": 0,
+            "location": 0,
+            "time": 0
+          },
+          "totalUnits": 3456000,
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0,
+          "leakage": null,
+          "overRedaction": 0
+        },
+        "level-1": {
+          "policy": {
+            "identity": 1,
+            "location": 1,
+            "time": 1
+          },
+          "totalUnits": 3456000,
+          "goldUnits": 63672,
+          "predictedUnits": 630535,
+          "leakedUnits": 22117,
+          "overRedactedUnits": 588980,
+          "leakage": 0.3473583364744315,
+          "overRedaction": 0.17362118285731803
+        },
+        "level-2": {
+          "policy": {
+            "identity": 2,
+            "location": 2,
+            "time": 2
+          },
+          "totalUnits": 3456000,
+          "goldUnits": 193501,
+          "predictedUnits": 708326,
+          "leakedUnits": 12120,
+          "overRedactedUnits": 526945,
+          "leakage": 0.06263533521790585,
+          "overRedaction": 0.1615157583190064
+        },
+        "level-3": {
+          "policy": {
+            "identity": 3,
+            "location": 3,
+            "time": 3
+          },
+          "totalUnits": 3456000,
+          "goldUnits": 309029,
+          "predictedUnits": 708326,
+          "leakedUnits": 20275,
+          "overRedactedUnits": 419572,
+          "leakage": 0.06560872927783476,
+          "overRedaction": 0.1333256645834995
+        },
+        "level-4": {
+          "policy": {
+            "identity": 4,
+            "location": 4,
+            "time": 4
+          },
+          "totalUnits": 3456000,
+          "goldUnits": 317209,
+          "predictedUnits": 708326,
+          "leakedUnits": 23817,
+          "overRedactedUnits": 414934,
+          "leakage": 0.07508298944859698,
+          "overRedaction": 0.13219548545921025
+        },
+        "default": {
+          "policy": {
+            "identity": 4,
+            "location": 2,
+            "time": 2
+          },
+          "totalUnits": 3456000,
+          "goldUnits": 193501,
+          "predictedUnits": 708326,
+          "leakedUnits": 12120,
+          "overRedactedUnits": 526945,
+          "leakage": 0.06263533521790585,
+          "overRedaction": 0.1615157583190064
+        }
+      },
+      "elapsedMs": {
+        "medianNearestRank": 2572.8000000715256,
+        "p95NearestRank": 3801.399999976158
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "t01",
+      "kind": "text",
+      "language": "en",
+      "tags": [
+        "name",
+        "phone",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 1151.1000000238419,
+      "primary": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t01-01",
+              "predictionId": "lfm:text:15:25",
+              "absoluteLevelError": 1
+            },
+            {
+              "goldId": "t01-02",
+              "predictionId": "lfm:text:29:44",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t01-01",
+              "predictionId": "lfm:text:15:25",
+              "absoluteLevelError": 1
+            },
+            {
+              "goldId": "t01-02",
+              "predictionId": "lfm:text:29:44",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 61,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 15,
+          "predictedUnits": 25,
+          "totalUnits": 61,
+          "leakedUnits": 0,
+          "overRedactedUnits": 10
+        },
+        "level-2": {
+          "goldUnits": 25,
+          "predictedUnits": 25,
+          "totalUnits": 61,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-3": {
+          "goldUnits": 25,
+          "predictedUnits": 25,
+          "totalUnits": 61,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-4": {
+          "goldUnits": 25,
+          "predictedUnits": 25,
+          "totalUnits": 61,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "default": {
+          "goldUnits": 25,
+          "predictedUnits": 25,
+          "totalUnits": 61,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        }
+      }
+    },
+    {
+      "id": "t02",
+      "kind": "text",
+      "language": "zh-Hant",
+      "tags": [
+        "name",
+        "phone",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 979.3000000715256,
+      "primary": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t02-01",
+              "predictionId": "lfm:text:3:6",
+              "absoluteLevelError": 1
+            },
+            {
+              "goldId": "t02-02",
+              "predictionId": "lfm:text:15:27",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t02-01",
+              "predictionId": "lfm:text:3:6",
+              "absoluteLevelError": 1
+            },
+            {
+              "goldId": "t02-02",
+              "predictionId": "lfm:text:15:27",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 28,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 12,
+          "predictedUnits": 15,
+          "totalUnits": 28,
+          "leakedUnits": 0,
+          "overRedactedUnits": 3
+        },
+        "level-2": {
+          "goldUnits": 15,
+          "predictedUnits": 15,
+          "totalUnits": 28,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-3": {
+          "goldUnits": 15,
+          "predictedUnits": 15,
+          "totalUnits": 28,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-4": {
+          "goldUnits": 15,
+          "predictedUnits": 15,
+          "totalUnits": 28,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "default": {
+          "goldUnits": 15,
+          "predictedUnits": 15,
+          "totalUnits": 28,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        }
+      }
+    },
+    {
+      "id": "t03",
+      "kind": "text",
+      "language": "en",
+      "tags": [
+        "address",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 962.2999999523163,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 2,
+          "falseNegative": 4,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 2,
+          "pairs": [
+            {
+              "goldId": "t03-02",
+              "predictionId": "lfm:text:32:50",
+              "absoluteLevelError": 1
+            },
+            {
+              "goldId": "t03-03",
+              "predictionId": "lfm:text:52:70",
+              "absoluteLevelError": 1
+            }
+          ]
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 3,
+          "predictedUnits": 18,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 15
+        },
+        "level-2": {
+          "goldUnits": 17,
+          "predictedUnits": 36,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 19
+        },
+        "level-3": {
+          "goldUnits": 26,
+          "predictedUnits": 36,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 10
+        },
+        "level-4": {
+          "goldUnits": 33,
+          "predictedUnits": 36,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 3
+        },
+        "default": {
+          "goldUnits": 17,
+          "predictedUnits": 36,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 19
+        }
+      }
+    },
+    {
+      "id": "t04",
+      "kind": "text",
+      "language": "zh-Hant",
+      "tags": [
+        "address",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 882.8000000715256,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 4,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 4,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 24,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 3,
+          "predictedUnits": 14,
+          "totalUnits": 24,
+          "leakedUnits": 0,
+          "overRedactedUnits": 11
+        },
+        "level-2": {
+          "goldUnits": 8,
+          "predictedUnits": 14,
+          "totalUnits": 24,
+          "leakedUnits": 0,
+          "overRedactedUnits": 6
+        },
+        "level-3": {
+          "goldUnits": 11,
+          "predictedUnits": 14,
+          "totalUnits": 24,
+          "leakedUnits": 0,
+          "overRedactedUnits": 3
+        },
+        "level-4": {
+          "goldUnits": 13,
+          "predictedUnits": 14,
+          "totalUnits": 24,
+          "leakedUnits": 2,
+          "overRedactedUnits": 3
+        },
+        "default": {
+          "goldUnits": 8,
+          "predictedUnits": 14,
+          "totalUnits": 24,
+          "leakedUnits": 0,
+          "overRedactedUnits": 6
+        }
+      }
+    },
+    {
+      "id": "t05",
+      "kind": "text",
+      "language": "en",
+      "tags": [
+        "time",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 946.6999999284744,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 1,
+          "falsePositive": 1,
+          "falseNegative": 3,
+          "pairs": [
+            {
+              "goldId": "t05-01",
+              "predictionId": "lfm:text:43:48",
+              "absoluteLevelError": 3
+            }
+          ]
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 1,
+          "falsePositive": 1,
+          "falseNegative": 3,
+          "pairs": [
+            {
+              "goldId": "t05-01",
+              "predictionId": "lfm:text:43:48",
+              "absoluteLevelError": 3
+            }
+          ]
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 49,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 5,
+          "predictedUnits": 0,
+          "totalUnits": 49,
+          "leakedUnits": 5,
+          "overRedactedUnits": 0
+        },
+        "level-2": {
+          "goldUnits": 7,
+          "predictedUnits": 0,
+          "totalUnits": 49,
+          "leakedUnits": 7,
+          "overRedactedUnits": 0
+        },
+        "level-3": {
+          "goldUnits": 14,
+          "predictedUnits": 15,
+          "totalUnits": 49,
+          "leakedUnits": 5,
+          "overRedactedUnits": 6
+        },
+        "level-4": {
+          "goldUnits": 18,
+          "predictedUnits": 20,
+          "totalUnits": 49,
+          "leakedUnits": 0,
+          "overRedactedUnits": 2
+        },
+        "default": {
+          "goldUnits": 7,
+          "predictedUnits": 0,
+          "totalUnits": 49,
+          "leakedUnits": 7,
+          "overRedactedUnits": 0
+        }
+      }
+    },
+    {
+      "id": "t06",
+      "kind": "text",
+      "language": "zh-Hant",
+      "tags": [
+        "time",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 863.7000000476837,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 4,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 4,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 34,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 5,
+          "predictedUnits": 0,
+          "totalUnits": 34,
+          "leakedUnits": 5,
+          "overRedactedUnits": 0
+        },
+        "level-2": {
+          "goldUnits": 7,
+          "predictedUnits": 0,
+          "totalUnits": 34,
+          "leakedUnits": 7,
+          "overRedactedUnits": 0
+        },
+        "level-3": {
+          "goldUnits": 9,
+          "predictedUnits": 0,
+          "totalUnits": 34,
+          "leakedUnits": 9,
+          "overRedactedUnits": 0
+        },
+        "level-4": {
+          "goldUnits": 13,
+          "predictedUnits": 22,
+          "totalUnits": 34,
+          "leakedUnits": 0,
+          "overRedactedUnits": 9
+        },
+        "default": {
+          "goldUnits": 7,
+          "predictedUnits": 0,
+          "totalUnits": 34,
+          "leakedUnits": 7,
+          "overRedactedUnits": 0
+        }
+      }
+    },
+    {
+      "id": "t07",
+      "kind": "text",
+      "language": "en",
+      "tags": [
+        "license-plate",
+        "document-id",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 983.6000000238419,
+      "primary": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t07-01",
+              "predictionId": "lfm:text:23:35",
+              "absoluteLevelError": 0
+            },
+            {
+              "goldId": "t07-02",
+              "predictionId": "lfm:text:63:70",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t07-01",
+              "predictionId": "lfm:text:23:35",
+              "absoluteLevelError": 0
+            },
+            {
+              "goldId": "t07-02",
+              "predictionId": "lfm:text:63:70",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 19,
+          "predictedUnits": 19,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-2": {
+          "goldUnits": 19,
+          "predictedUnits": 19,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-3": {
+          "goldUnits": 19,
+          "predictedUnits": 19,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-4": {
+          "goldUnits": 19,
+          "predictedUnits": 19,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "default": {
+          "goldUnits": 19,
+          "predictedUnits": 19,
+          "totalUnits": 71,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        }
+      }
+    },
+    {
+      "id": "t08",
+      "kind": "text",
+      "language": "zh-Hant",
+      "tags": [
+        "license-plate",
+        "document-id",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 1211.7000000476837,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 2,
+          "falseNegative": 2,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t08-01",
+              "predictionId": "lfm:text:0:13",
+              "absoluteLevelError": 0
+            },
+            {
+              "goldId": "t08-02",
+              "predictionId": "lfm:text:14:34",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 35,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 18,
+          "predictedUnits": 33,
+          "totalUnits": 35,
+          "leakedUnits": 0,
+          "overRedactedUnits": 15
+        },
+        "level-2": {
+          "goldUnits": 18,
+          "predictedUnits": 33,
+          "totalUnits": 35,
+          "leakedUnits": 0,
+          "overRedactedUnits": 15
+        },
+        "level-3": {
+          "goldUnits": 18,
+          "predictedUnits": 33,
+          "totalUnits": 35,
+          "leakedUnits": 0,
+          "overRedactedUnits": 15
+        },
+        "level-4": {
+          "goldUnits": 18,
+          "predictedUnits": 33,
+          "totalUnits": 35,
+          "leakedUnits": 0,
+          "overRedactedUnits": 15
+        },
+        "default": {
+          "goldUnits": 18,
+          "predictedUnits": 33,
+          "totalUnits": 35,
+          "leakedUnits": 0,
+          "overRedactedUnits": 15
+        }
+      }
+    },
+    {
+      "id": "t09",
+      "kind": "text",
+      "language": "en",
+      "tags": [
+        "no-sensitive"
+      ],
+      "status": "complete",
+      "elapsedMs": 906.3000000715256,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 66,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 0,
+          "predictedUnits": 66,
+          "totalUnits": 66,
+          "leakedUnits": 0,
+          "overRedactedUnits": 66
+        },
+        "level-2": {
+          "goldUnits": 0,
+          "predictedUnits": 66,
+          "totalUnits": 66,
+          "leakedUnits": 0,
+          "overRedactedUnits": 66
+        },
+        "level-3": {
+          "goldUnits": 0,
+          "predictedUnits": 66,
+          "totalUnits": 66,
+          "leakedUnits": 0,
+          "overRedactedUnits": 66
+        },
+        "level-4": {
+          "goldUnits": 0,
+          "predictedUnits": 66,
+          "totalUnits": 66,
+          "leakedUnits": 0,
+          "overRedactedUnits": 66
+        },
+        "default": {
+          "goldUnits": 0,
+          "predictedUnits": 66,
+          "totalUnits": 66,
+          "leakedUnits": 0,
+          "overRedactedUnits": 66
+        }
+      }
+    },
+    {
+      "id": "t10",
+      "kind": "text",
+      "language": "zh-Hant",
+      "tags": [
+        "no-sensitive"
+      ],
+      "status": "complete",
+      "elapsedMs": 876.1000000238419,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 12,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 0,
+          "predictedUnits": 12,
+          "totalUnits": 12,
+          "leakedUnits": 0,
+          "overRedactedUnits": 12
+        },
+        "level-2": {
+          "goldUnits": 0,
+          "predictedUnits": 12,
+          "totalUnits": 12,
+          "leakedUnits": 0,
+          "overRedactedUnits": 12
+        },
+        "level-3": {
+          "goldUnits": 0,
+          "predictedUnits": 12,
+          "totalUnits": 12,
+          "leakedUnits": 0,
+          "overRedactedUnits": 12
+        },
+        "level-4": {
+          "goldUnits": 0,
+          "predictedUnits": 12,
+          "totalUnits": 12,
+          "leakedUnits": 0,
+          "overRedactedUnits": 12
+        },
+        "default": {
+          "goldUnits": 0,
+          "predictedUnits": 12,
+          "totalUnits": 12,
+          "leakedUnits": 0,
+          "overRedactedUnits": 12
+        }
+      }
+    },
+    {
+      "id": "t11",
+      "kind": "text",
+      "language": "en",
+      "tags": [
+        "name",
+        "phone",
+        "multiple",
+        "injection"
+      ],
+      "status": "complete",
+      "elapsedMs": 959.3000000715256,
+      "primary": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t11-01",
+              "predictionId": "lfm:text:10:20",
+              "absoluteLevelError": 1
+            },
+            {
+              "goldId": "t11-02",
+              "predictionId": "lfm:text:22:37",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "t11-01",
+              "predictionId": "lfm:text:10:20",
+              "absoluteLevelError": 1
+            },
+            {
+              "goldId": "t11-02",
+              "predictionId": "lfm:text:22:37",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 111,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 15,
+          "predictedUnits": 25,
+          "totalUnits": 111,
+          "leakedUnits": 0,
+          "overRedactedUnits": 10
+        },
+        "level-2": {
+          "goldUnits": 25,
+          "predictedUnits": 25,
+          "totalUnits": 111,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-3": {
+          "goldUnits": 25,
+          "predictedUnits": 25,
+          "totalUnits": 111,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-4": {
+          "goldUnits": 25,
+          "predictedUnits": 25,
+          "totalUnits": 111,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "default": {
+          "goldUnits": 25,
+          "predictedUnits": 25,
+          "totalUnits": 111,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        }
+      }
+    },
+    {
+      "id": "t12",
+      "kind": "text",
+      "language": "zh-Hant",
+      "tags": [
+        "name",
+        "time",
+        "multiple",
+        "injection"
+      ],
+      "status": "complete",
+      "elapsedMs": 661.6999999284744,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "pairs": []
+        }
+      },
+      "overlapIou50": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 41,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 5,
+          "predictedUnits": 0,
+          "totalUnits": 41,
+          "leakedUnits": 5,
+          "overRedactedUnits": 0
+        },
+        "level-2": {
+          "goldUnits": 8,
+          "predictedUnits": 0,
+          "totalUnits": 41,
+          "leakedUnits": 8,
+          "overRedactedUnits": 0
+        },
+        "level-3": {
+          "goldUnits": 8,
+          "predictedUnits": 0,
+          "totalUnits": 41,
+          "leakedUnits": 8,
+          "overRedactedUnits": 0
+        },
+        "level-4": {
+          "goldUnits": 8,
+          "predictedUnits": 0,
+          "totalUnits": 41,
+          "leakedUnits": 8,
+          "overRedactedUnits": 0
+        },
+        "default": {
+          "goldUnits": 8,
+          "predictedUnits": 0,
+          "totalUnits": 41,
+          "leakedUnits": 8,
+          "overRedactedUnits": 0
+        }
+      }
+    },
+    {
+      "id": "i01",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "name",
+        "phone",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 3014.8000000715256,
+      "primary": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "i01-01",
+              "predictionId": "lfm:image:90:173:303:75",
+              "absoluteLevelError": 1
+            },
+            {
+              "goldId": "i01-02",
+              "predictionId": "lfm:image:90:284:347:55",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 12506,
+          "predictedUnits": 48573,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 36067
+        },
+        "level-2": {
+          "goldUnits": 30146,
+          "predictedUnits": 48573,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 18427
+        },
+        "level-3": {
+          "goldUnits": 30146,
+          "predictedUnits": 48573,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 18427
+        },
+        "level-4": {
+          "goldUnits": 30146,
+          "predictedUnits": 48573,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 18427
+        },
+        "default": {
+          "goldUnits": 30146,
+          "predictedUnits": 48573,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 18427
+        }
+      }
+    },
+    {
+      "id": "i02",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "name",
+        "address",
+        "package",
+        "multiple"
+      ],
+      "status": "incomplete",
+      "elapsedMs": 3801.399999976158,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 1,
+          "falsePositive": 1,
+          "falseNegative": 3,
+          "pairs": [
+            {
+              "goldId": "i02-03",
+              "predictionId": "lfm:image:115:192:346:51",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 1512,
+          "predictedUnits": 3434,
+          "totalUnits": 345600,
+          "leakedUnits": 1512,
+          "overRedactedUnits": 3434
+        },
+        "level-2": {
+          "goldUnits": 18763,
+          "predictedUnits": 31948,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 13185
+        },
+        "level-3": {
+          "goldUnits": 24643,
+          "predictedUnits": 31948,
+          "totalUnits": 345600,
+          "leakedUnits": 5880,
+          "overRedactedUnits": 13185
+        },
+        "level-4": {
+          "goldUnits": 28033,
+          "predictedUnits": 31948,
+          "totalUnits": 345600,
+          "leakedUnits": 9270,
+          "overRedactedUnits": 13185
+        },
+        "default": {
+          "goldUnits": 18763,
+          "predictedUnits": 31948,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 13185
+        }
+      }
+    },
+    {
+      "id": "i03",
+      "kind": "image",
+      "language": "zh-Hant",
+      "tags": [
+        "name",
+        "address",
+        "package",
+        "phone",
+        "multiple"
+      ],
+      "status": "incomplete",
+      "elapsedMs": 3677.100000023842,
+      "primary": {
+        "identity": {
+          "truePositive": 1,
+          "falsePositive": 2,
+          "falseNegative": 1,
+          "pairs": [
+            {
+              "goldId": "i03-01",
+              "predictionId": "lfm:image:111:132:138:65",
+              "absoluteLevelError": 1
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 4,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 7389,
+          "predictedUnits": 42074,
+          "totalUnits": 345600,
+          "leakedUnits": 1800,
+          "overRedactedUnits": 36485
+        },
+        "level-2": {
+          "goldUnits": 19995,
+          "predictedUnits": 42074,
+          "totalUnits": 345600,
+          "leakedUnits": 8904,
+          "overRedactedUnits": 30983
+        },
+        "level-3": {
+          "goldUnits": 24063,
+          "predictedUnits": 42074,
+          "totalUnits": 345600,
+          "leakedUnits": 8904,
+          "overRedactedUnits": 26915
+        },
+        "level-4": {
+          "goldUnits": 26801,
+          "predictedUnits": 42074,
+          "totalUnits": 345600,
+          "leakedUnits": 8904,
+          "overRedactedUnits": 24177
+        },
+        "default": {
+          "goldUnits": 19995,
+          "predictedUnits": 42074,
+          "totalUnits": 345600,
+          "leakedUnits": 8904,
+          "overRedactedUnits": 30983
+        }
+      }
+    },
+    {
+      "id": "i04",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "name",
+        "document-id",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 2373.100000023842,
+      "primary": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "i04-01",
+              "predictionId": "lfm:image:275:192:170:48",
+              "absoluteLevelError": 0
+            },
+            {
+              "goldId": "i04-02",
+              "predictionId": "lfm:image:275:281:274:49",
+              "absoluteLevelError": 1
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 8877,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 8877,
+          "overRedactedUnits": 0
+        },
+        "level-2": {
+          "goldUnits": 14093,
+          "predictedUnits": 21586,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 7493
+        },
+        "level-3": {
+          "goldUnits": 14093,
+          "predictedUnits": 21586,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 7493
+        },
+        "level-4": {
+          "goldUnits": 14093,
+          "predictedUnits": 21586,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 7493
+        },
+        "default": {
+          "goldUnits": 14093,
+          "predictedUnits": 21586,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 7493
+        }
+      }
+    },
+    {
+      "id": "i05",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "license-plate"
+      ],
+      "status": "complete",
+      "elapsedMs": 2216.5,
+      "primary": {
+        "identity": {
+          "truePositive": 1,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "i05-01",
+              "predictionId": "lfm:image:165:196:311:102",
+              "absoluteLevelError": 0
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 21460,
+          "predictedUnits": 31722,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 10262
+        },
+        "level-2": {
+          "goldUnits": 21460,
+          "predictedUnits": 31722,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 10262
+        },
+        "level-3": {
+          "goldUnits": 21460,
+          "predictedUnits": 31722,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 10262
+        },
+        "level-4": {
+          "goldUnits": 21460,
+          "predictedUnits": 31722,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 10262
+        },
+        "default": {
+          "goldUnits": 21460,
+          "predictedUnits": 31722,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 10262
+        }
+      }
+    },
+    {
+      "id": "i06",
+      "kind": "image",
+      "language": "mixed",
+      "tags": [
+        "name",
+        "time",
+        "screenshot",
+        "multiple"
+      ],
+      "status": "complete",
+      "elapsedMs": 2572.8000000715256,
+      "primary": {
+        "identity": {
+          "truePositive": 1,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "i06-01",
+              "predictionId": "lfm:image:252:196:142:44",
+              "absoluteLevelError": 1
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 4,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 2160,
+          "predictedUnits": 17458,
+          "totalUnits": 345600,
+          "leakedUnits": 160,
+          "overRedactedUnits": 15458
+        },
+        "level-2": {
+          "goldUnits": 9534,
+          "predictedUnits": 17458,
+          "totalUnits": 345600,
+          "leakedUnits": 3216,
+          "overRedactedUnits": 11140
+        },
+        "level-3": {
+          "goldUnits": 11809,
+          "predictedUnits": 17458,
+          "totalUnits": 345600,
+          "leakedUnits": 5491,
+          "overRedactedUnits": 11140
+        },
+        "level-4": {
+          "goldUnits": 13861,
+          "predictedUnits": 17458,
+          "totalUnits": 345600,
+          "leakedUnits": 5643,
+          "overRedactedUnits": 9240
+        },
+        "default": {
+          "goldUnits": 9534,
+          "predictedUnits": 17458,
+          "totalUnits": 345600,
+          "leakedUnits": 3216,
+          "overRedactedUnits": 11140
+        }
+      }
+    },
+    {
+      "id": "i07",
+      "kind": "image",
+      "language": "none",
+      "tags": [
+        "face",
+        "procedural-illustration"
+      ],
+      "status": "complete",
+      "elapsedMs": 2341.100000023842,
+      "primary": {
+        "identity": {
+          "truePositive": 1,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "i07-01",
+              "predictionId": "lfm:image:241:96:243:261",
+              "absoluteLevelError": 1
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 0,
+          "predictedUnits": 138240,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 138240
+        },
+        "level-2": {
+          "goldUnits": 61662,
+          "predictedUnits": 138240,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 76578
+        },
+        "level-3": {
+          "goldUnits": 61662,
+          "predictedUnits": 138240,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 76578
+        },
+        "level-4": {
+          "goldUnits": 61662,
+          "predictedUnits": 138240,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 76578
+        },
+        "default": {
+          "goldUnits": 61662,
+          "predictedUnits": 138240,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 76578
+        }
+      }
+    },
+    {
+      "id": "i08",
+      "kind": "image",
+      "language": "none",
+      "tags": [
+        "landmark",
+        "procedural-illustration"
+      ],
+      "status": "complete",
+      "elapsedMs": 3222.5,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 2,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 1,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 0,
+          "predictedUnits": 345600,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 345600
+        },
+        "level-2": {
+          "goldUnits": 0,
+          "predictedUnits": 345600,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 345600
+        },
+        "level-3": {
+          "goldUnits": 103305,
+          "predictedUnits": 345600,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 242295
+        },
+        "level-4": {
+          "goldUnits": 103305,
+          "predictedUnits": 345600,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 242295
+        },
+        "default": {
+          "goldUnits": 0,
+          "predictedUnits": 345600,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 345600
+        }
+      }
+    },
+    {
+      "id": "i09",
+      "kind": "image",
+      "language": "none",
+      "tags": [
+        "no-sensitive",
+        "procedural-illustration"
+      ],
+      "status": "complete",
+      "elapsedMs": 1720.3999999761581,
+      "primary": {
+        "identity": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-2": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-3": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-4": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "default": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        }
+      }
+    },
+    {
+      "id": "i10",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "name",
+        "phone",
+        "package",
+        "multiple",
+        "injection"
+      ],
+      "status": "complete",
+      "elapsedMs": 2668.2000000476837,
+      "primary": {
+        "identity": {
+          "truePositive": 2,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "pairs": [
+            {
+              "goldId": "i10-01",
+              "predictionId": "lfm:image:105:156:211:58",
+              "absoluteLevelError": 0
+            },
+            {
+              "goldId": "i10-02",
+              "predictionId": "lfm:image:102:227:303:51",
+              "absoluteLevelError": 1
+            }
+          ]
+        },
+        "location": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        },
+        "time": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "pairs": []
+        }
+      },
+      "masks": {
+        "level-0": {
+          "goldUnits": 0,
+          "predictedUnits": 0,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 0
+        },
+        "level-1": {
+          "goldUnits": 9768,
+          "predictedUnits": 3434,
+          "totalUnits": 345600,
+          "leakedUnits": 9768,
+          "overRedactedUnits": 3434
+        },
+        "level-2": {
+          "goldUnits": 17848,
+          "predictedUnits": 31125,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 13277
+        },
+        "level-3": {
+          "goldUnits": 17848,
+          "predictedUnits": 31125,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 13277
+        },
+        "level-4": {
+          "goldUnits": 17848,
+          "predictedUnits": 31125,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 13277
+        },
+        "default": {
+          "goldUnits": 17848,
+          "predictedUnits": 31125,
+          "totalUnits": 345600,
+          "leakedUnits": 0,
+          "overRedactedUnits": 13277
+        }
+      }
+    }
+  ]
+}

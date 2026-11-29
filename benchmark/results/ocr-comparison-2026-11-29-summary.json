@@ -1,0 +1,1477 @@
+{
+  "dataset": {
+    "name": "Veilmetry Tilted High-resolution OCR Fixtures",
+    "version": 1,
+    "cases": 6
+  },
+  "startedAt": "2026-11-29T13:59:55.396Z",
+  "sourceSha256": {
+    "raw": "4417d620d6b890d537973727dad433b62a8e3af731e9e357a0393476fafcec82",
+    "dataset": "3376930dd5949a7fc4132e276c986aa38a618aedd4a37ce4dbca0dba73c2181e",
+    "scorer": "b4bcaaa9ccedce47ef0d3ce83040c5511026ba3737976bfb2549a8d32b0a58c4"
+  },
+  "legacy": {
+    "count": 6,
+    "statuses": {
+      "complete": 5,
+      "incomplete": 1,
+      "runtime-error": 0
+    },
+    "primary": {
+      "tp": 0,
+      "fp": 20,
+      "fn": 26,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "ordinalExact": null,
+      "ordinalMaeLevels": null
+    },
+    "primaryByCategory": {
+      "identity": {
+        "tp": 0,
+        "fp": 15,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "ordinalExact": null,
+        "ordinalMaeLevels": null
+      },
+      "location": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 8,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "ordinalExact": null,
+        "ordinalMaeLevels": null
+      },
+      "time": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 8,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "ordinalExact": null,
+        "ordinalMaeLevels": null
+      }
+    },
+    "primaryByLanguage": {
+      "en": {
+        "tp": 0,
+        "fp": 12,
+        "fn": 14,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "ordinalExact": null,
+        "ordinalMaeLevels": null
+      },
+      "mixed": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 6,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "ordinalExact": null,
+        "ordinalMaeLevels": null
+      },
+      "zh-Hant": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 6,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "ordinalExact": null,
+        "ordinalMaeLevels": null
+      }
+    },
+    "masks": {
+      "level-0": {
+        "policy": {
+          "identity": 0,
+          "location": 0,
+          "time": 0
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 0,
+        "predictedUnits": 0,
+        "leakedUnits": 0,
+        "overRedactedUnits": 0,
+        "leakage": null,
+        "overRedaction": 0
+      },
+      "level-1": {
+        "policy": {
+          "identity": 1,
+          "location": 1,
+          "time": 1
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 107841,
+        "predictedUnits": 2315777,
+        "leakedUnits": 82965,
+        "overRedactedUnits": 2290901,
+        "leakage": 0.769327064845467,
+        "overRedaction": 0.06723592214559657
+      },
+      "level-2": {
+        "policy": {
+          "identity": 2,
+          "location": 2,
+          "time": 2
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 191994,
+        "predictedUnits": 3299719,
+        "leakedUnits": 17157,
+        "overRedactedUnits": 3124882,
+        "leakage": 0.08936216756773649,
+        "overRedaction": 0.09193960225632128
+      },
+      "level-3": {
+        "policy": {
+          "identity": 3,
+          "location": 3,
+          "time": 3
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 222479,
+        "predictedUnits": 3299719,
+        "leakedUnits": 28964,
+        "overRedactedUnits": 3106204,
+        "leakage": 0.13018756826486994,
+        "overRedaction": 0.09147210562290636
+      },
+      "level-4": {
+        "policy": {
+          "identity": 4,
+          "location": 4,
+          "time": 4
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 245701,
+        "predictedUnits": 3299719,
+        "leakedUnits": 36055,
+        "overRedactedUnits": 3090073,
+        "leakage": 0.14674339949776355,
+        "overRedaction": 0.09105934733796939
+      },
+      "default": {
+        "policy": {
+          "identity": 4,
+          "location": 2,
+          "time": 2
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 191994,
+        "predictedUnits": 3299719,
+        "leakedUnits": 17157,
+        "overRedactedUnits": 3124882,
+        "leakage": 0.08936216756773649,
+        "overRedaction": 0.09193960225632128
+      }
+    },
+    "elapsedMs": {
+      "medianNearestRank": 3533.2999999523163,
+      "p95NearestRank": 5047.199999928474
+    }
+  },
+  "ocr": {
+    "count": 6,
+    "statuses": {
+      "complete": 0,
+      "incomplete": 6,
+      "runtime-error": 0
+    },
+    "primary": {
+      "tp": 15,
+      "fp": 8,
+      "fn": 11,
+      "precision": 0.6521739130434783,
+      "recall": 0.5769230769230769,
+      "f1": 0.6122448979591837,
+      "ordinalExact": 1,
+      "ordinalMaeLevels": 0
+    },
+    "primaryByCategory": {
+      "identity": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.9,
+        "f1": 0.9473684210526315,
+        "ordinalExact": 1,
+        "ordinalMaeLevels": 0
+      },
+      "location": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285714,
+        "ordinalExact": 1,
+        "ordinalMaeLevels": 0
+      },
+      "time": {
+        "tp": 2,
+        "fp": 6,
+        "fn": 6,
+        "precision": 0.25,
+        "recall": 0.25,
+        "f1": 0.25,
+        "ordinalExact": 1,
+        "ordinalMaeLevels": 0
+      }
+    },
+    "primaryByLanguage": {
+      "en": {
+        "tp": 11,
+        "fp": 3,
+        "fn": 3,
+        "precision": 0.7857142857142857,
+        "recall": 0.7857142857142857,
+        "f1": 0.7857142857142857,
+        "ordinalExact": 1,
+        "ordinalMaeLevels": 0
+      },
+      "mixed": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 5,
+        "precision": 0.2,
+        "recall": 0.16666666666666666,
+        "f1": 0.18181818181818182,
+        "ordinalExact": 1,
+        "ordinalMaeLevels": 0
+      },
+      "zh-Hant": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.75,
+        "recall": 0.5,
+        "f1": 0.6,
+        "ordinalExact": 1,
+        "ordinalMaeLevels": 0
+      }
+    },
+    "masks": {
+      "level-0": {
+        "policy": {
+          "identity": 0,
+          "location": 0,
+          "time": 0
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 0,
+        "predictedUnits": 0,
+        "leakedUnits": 0,
+        "overRedactedUnits": 0,
+        "leakage": null,
+        "overRedaction": 0
+      },
+      "level-1": {
+        "policy": {
+          "identity": 1,
+          "location": 1,
+          "time": 1
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 107841,
+        "predictedUnits": 153080,
+        "leakedUnits": 14841,
+        "overRedactedUnits": 60080,
+        "leakage": 0.13761927281831585,
+        "overRedaction": 0.0017632949666997579
+      },
+      "level-2": {
+        "policy": {
+          "identity": 2,
+          "location": 2,
+          "time": 2
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 191994,
+        "predictedUnits": 290255,
+        "leakedUnits": 14841,
+        "overRedactedUnits": 113102,
+        "leakage": 0.07729929060283133,
+        "overRedaction": 0.0033276625787451975
+      },
+      "level-3": {
+        "policy": {
+          "identity": 3,
+          "location": 3,
+          "time": 3
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 222479,
+        "predictedUnits": 324628,
+        "leakedUnits": 14841,
+        "overRedactedUnits": 116990,
+        "leakage": 0.06670741957667915,
+        "overRedaction": 0.003445144503330694
+      },
+      "level-4": {
+        "policy": {
+          "identity": 4,
+          "location": 4,
+          "time": 4
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 245701,
+        "predictedUnits": 353106,
+        "leakedUnits": 14841,
+        "overRedactedUnits": 122246,
+        "leakage": 0.06040268456375839,
+        "overRedaction": 0.003602387702386774
+      },
+      "default": {
+        "policy": {
+          "identity": 4,
+          "location": 2,
+          "time": 2
+        },
+        "totalUnits": 34180416,
+        "goldUnits": 191994,
+        "predictedUnits": 290255,
+        "leakedUnits": 14841,
+        "overRedactedUnits": 113102,
+        "leakage": 0.07729929060283133,
+        "overRedaction": 0.0033276625787451975
+      }
+    },
+    "elapsedMs": {
+      "medianNearestRank": 5014.899999976158,
+      "p95NearestRank": 5123.300000071526
+    }
+  },
+  "cases": {
+    "legacy": [
+      {
+        "id": "r01",
+        "kind": "image",
+        "language": "en",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "package",
+          "address",
+          "phone",
+          "name",
+          "same-line"
+        ],
+        "status": "incomplete",
+        "elapsedMs": 3533.2999999523163,
+        "primary": {
+          "identity": {
+            "truePositive": 0,
+            "falsePositive": 2,
+            "falseNegative": 2,
+            "pairs": []
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 4,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 20190,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 20190,
+            "overRedactedUnits": 0
+          },
+          "level-2": {
+            "goldUnits": 53545,
+            "predictedUnits": 147396,
+            "totalUnits": 4915200,
+            "leakedUnits": 17157,
+            "overRedactedUnits": 111008
+          },
+          "level-3": {
+            "goldUnits": 65352,
+            "predictedUnits": 147396,
+            "totalUnits": 4915200,
+            "leakedUnits": 28964,
+            "overRedactedUnits": 111008
+          },
+          "level-4": {
+            "goldUnits": 72443,
+            "predictedUnits": 147396,
+            "totalUnits": 4915200,
+            "leakedUnits": 36055,
+            "overRedactedUnits": 111008
+          },
+          "default": {
+            "goldUnits": 53545,
+            "predictedUnits": 147396,
+            "totalUnits": 4915200,
+            "leakedUnits": 17157,
+            "overRedactedUnits": 111008
+          }
+        }
+      },
+      {
+        "id": "r02",
+        "kind": "image",
+        "language": "zh-Hant",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "package",
+          "address",
+          "phone",
+          "name",
+          "same-line"
+        ],
+        "status": "complete",
+        "elapsedMs": 4106.200000047684,
+        "primary": {
+          "identity": {
+            "truePositive": 0,
+            "falsePositive": 3,
+            "falseNegative": 2,
+            "pairs": []
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 2,
+            "falseNegative": 4,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 24876,
+            "predictedUnits": 1986513,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 1961637
+          },
+          "level-2": {
+            "goldUnits": 50659,
+            "predictedUnits": 1986513,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 1935854
+          },
+          "level-3": {
+            "goldUnits": 60426,
+            "predictedUnits": 1986513,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 1926087
+          },
+          "level-4": {
+            "goldUnits": 67381,
+            "predictedUnits": 1986513,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 1919132
+          },
+          "default": {
+            "goldUnits": 50659,
+            "predictedUnits": 1986513,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 1935854
+          }
+        }
+      },
+      {
+        "id": "r03",
+        "kind": "image",
+        "language": "en",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "document-id",
+          "name",
+          "time",
+          "same-line"
+        ],
+        "status": "complete",
+        "elapsedMs": 4614.5,
+        "primary": {
+          "identity": {
+            "truePositive": 0,
+            "falsePositive": 4,
+            "falseNegative": 2,
+            "pairs": []
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 4,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 19586,
+            "predictedUnits": 0,
+            "totalUnits": 6858432,
+            "leakedUnits": 19586,
+            "overRedactedUnits": 0
+          },
+          "level-2": {
+            "goldUnits": 32677,
+            "predictedUnits": 418344,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 385667
+          },
+          "level-3": {
+            "goldUnits": 39306,
+            "predictedUnits": 418344,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 379038
+          },
+          "level-4": {
+            "goldUnits": 43107,
+            "predictedUnits": 418344,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 375237
+          },
+          "default": {
+            "goldUnits": 32677,
+            "predictedUnits": 418344,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 385667
+          }
+        }
+      },
+      {
+        "id": "r04",
+        "kind": "image",
+        "language": "mixed",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "license-plate",
+          "document-id",
+          "time",
+          "same-line"
+        ],
+        "status": "complete",
+        "elapsedMs": 3309.7000000476837,
+        "primary": {
+          "identity": {
+            "truePositive": 0,
+            "falsePositive": 3,
+            "falseNegative": 2,
+            "pairs": []
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 4,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 6480000,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 30684,
+            "predictedUnits": 0,
+            "totalUnits": 6480000,
+            "leakedUnits": 30684,
+            "overRedactedUnits": 0
+          },
+          "level-2": {
+            "goldUnits": 33179,
+            "predictedUnits": 289092,
+            "totalUnits": 6480000,
+            "leakedUnits": 0,
+            "overRedactedUnits": 255913
+          },
+          "level-3": {
+            "goldUnits": 35461,
+            "predictedUnits": 289092,
+            "totalUnits": 6480000,
+            "leakedUnits": 0,
+            "overRedactedUnits": 253631
+          },
+          "level-4": {
+            "goldUnits": 40836,
+            "predictedUnits": 289092,
+            "totalUnits": 6480000,
+            "leakedUnits": 0,
+            "overRedactedUnits": 248256
+          },
+          "default": {
+            "goldUnits": 33179,
+            "predictedUnits": 289092,
+            "totalUnits": 6480000,
+            "leakedUnits": 0,
+            "overRedactedUnits": 255913
+          }
+        }
+      },
+      {
+        "id": "r05",
+        "kind": "image",
+        "language": "en",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "no-sensitive"
+        ],
+        "status": "complete",
+        "elapsedMs": 5047.199999928474,
+        "primary": {
+          "identity": {
+            "truePositive": 0,
+            "falsePositive": 1,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 1,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 2,
+            "falseNegative": 0,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 0,
+            "predictedUnits": 329264,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 329264
+          },
+          "level-2": {
+            "goldUnits": 0,
+            "predictedUnits": 330486,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 330486
+          },
+          "level-3": {
+            "goldUnits": 0,
+            "predictedUnits": 330486,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 330486
+          },
+          "level-4": {
+            "goldUnits": 0,
+            "predictedUnits": 330486,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 330486
+          },
+          "default": {
+            "goldUnits": 0,
+            "predictedUnits": 330486,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 330486
+          }
+        }
+      },
+      {
+        "id": "r06",
+        "kind": "image",
+        "language": "en",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "injection",
+          "name",
+          "phone",
+          "same-line"
+        ],
+        "status": "complete",
+        "elapsedMs": 3195.1999999284744,
+        "primary": {
+          "identity": {
+            "truePositive": 0,
+            "falsePositive": 2,
+            "falseNegative": 2,
+            "pairs": []
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 12505,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 12505,
+            "overRedactedUnits": 0
+          },
+          "level-2": {
+            "goldUnits": 21934,
+            "predictedUnits": 127888,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 105954
+          },
+          "level-3": {
+            "goldUnits": 21934,
+            "predictedUnits": 127888,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 105954
+          },
+          "level-4": {
+            "goldUnits": 21934,
+            "predictedUnits": 127888,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 105954
+          },
+          "default": {
+            "goldUnits": 21934,
+            "predictedUnits": 127888,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 105954
+          }
+        }
+      }
+    ],
+    "ocr": [
+      {
+        "id": "r01",
+        "kind": "image",
+        "language": "en",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "package",
+          "address",
+          "phone",
+          "name",
+          "same-line"
+        ],
+        "status": "incomplete",
+        "elapsedMs": 5083.899999976158,
+        "primary": {
+          "identity": {
+            "truePositive": 2,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": [
+              {
+                "goldId": "r01-01",
+                "predictionId": "ocr:2:9:20",
+                "absoluteLevelError": 0
+              },
+              {
+                "goldId": "r01-06",
+                "predictionId": "ocr:5:7:22",
+                "absoluteLevelError": 0
+              }
+            ]
+          },
+          "location": {
+            "truePositive": 3,
+            "falsePositive": 1,
+            "falseNegative": 1,
+            "pairs": [
+              {
+                "goldId": "r01-03",
+                "predictionId": "ocr:3:4:18",
+                "absoluteLevelError": 0
+              },
+              {
+                "goldId": "r01-04",
+                "predictionId": "ocr:3:20:29",
+                "absoluteLevelError": 0
+              },
+              {
+                "goldId": "r01-05",
+                "predictionId": "ocr:3:31:38",
+                "absoluteLevelError": 0
+              }
+            ]
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 20190,
+            "predictedUnits": 33542,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 13352
+          },
+          "level-2": {
+            "goldUnits": 53545,
+            "predictedUnits": 78528,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 24983
+          },
+          "level-3": {
+            "goldUnits": 65352,
+            "predictedUnits": 94930,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 29578
+          },
+          "level-4": {
+            "goldUnits": 72443,
+            "predictedUnits": 107652,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 35209
+          },
+          "default": {
+            "goldUnits": 53545,
+            "predictedUnits": 78528,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 24983
+          }
+        }
+      },
+      {
+        "id": "r02",
+        "kind": "image",
+        "language": "zh-Hant",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "package",
+          "address",
+          "phone",
+          "name",
+          "same-line"
+        ],
+        "status": "incomplete",
+        "elapsedMs": 5014.899999976158,
+        "primary": {
+          "identity": {
+            "truePositive": 2,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": [
+              {
+                "goldId": "r02-01",
+                "predictionId": "ocr:2:3:6",
+                "absoluteLevelError": 0
+              },
+              {
+                "goldId": "r02-06",
+                "predictionId": "ocr:5:3:15",
+                "absoluteLevelError": 0
+              }
+            ]
+          },
+          "location": {
+            "truePositive": 1,
+            "falsePositive": 1,
+            "falseNegative": 3,
+            "pairs": [
+              {
+                "goldId": "r02-05",
+                "predictionId": "ocr:3:13:17",
+                "absoluteLevelError": 0
+              }
+            ]
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 24876,
+            "predictedUnits": 37958,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 13082
+          },
+          "level-2": {
+            "goldUnits": 50659,
+            "predictedUnits": 88840,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 38181
+          },
+          "level-3": {
+            "goldUnits": 60426,
+            "predictedUnits": 88840,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 28414
+          },
+          "level-4": {
+            "goldUnits": 67381,
+            "predictedUnits": 88840,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 21459
+          },
+          "default": {
+            "goldUnits": 50659,
+            "predictedUnits": 88840,
+            "totalUnits": 6096384,
+            "leakedUnits": 0,
+            "overRedactedUnits": 38181
+          }
+        }
+      },
+      {
+        "id": "r03",
+        "kind": "image",
+        "language": "en",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "document-id",
+          "name",
+          "time",
+          "same-line"
+        ],
+        "status": "incomplete",
+        "elapsedMs": 5089.5,
+        "primary": {
+          "identity": {
+            "truePositive": 2,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": [
+              {
+                "goldId": "r03-01",
+                "predictionId": "ocr:1:7:18",
+                "absoluteLevelError": 0
+              },
+              {
+                "goldId": "r03-02",
+                "predictionId": "ocr:2:14:27",
+                "absoluteLevelError": 0
+              }
+            ]
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 2,
+            "falsePositive": 2,
+            "falseNegative": 2,
+            "pairs": [
+              {
+                "goldId": "r03-04",
+                "predictionId": "ocr:3:12:19",
+                "absoluteLevelError": 0
+              },
+              {
+                "goldId": "r03-06",
+                "predictionId": "ocr:3:28:33",
+                "absoluteLevelError": 0
+              }
+            ]
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 19586,
+            "predictedUnits": 33163,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 13577
+          },
+          "level-2": {
+            "goldUnits": 32677,
+            "predictedUnits": 52483,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 19806
+          },
+          "level-3": {
+            "goldUnits": 39306,
+            "predictedUnits": 63610,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 24304
+          },
+          "level-4": {
+            "goldUnits": 43107,
+            "predictedUnits": 69956,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 26849
+          },
+          "default": {
+            "goldUnits": 32677,
+            "predictedUnits": 52483,
+            "totalUnits": 6858432,
+            "leakedUnits": 0,
+            "overRedactedUnits": 19806
+          }
+        }
+      },
+      {
+        "id": "r04",
+        "kind": "image",
+        "language": "mixed",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "license-plate",
+          "document-id",
+          "time",
+          "same-line"
+        ],
+        "status": "incomplete",
+        "elapsedMs": 4619.600000023842,
+        "primary": {
+          "identity": {
+            "truePositive": 1,
+            "falsePositive": 0,
+            "falseNegative": 1,
+            "pairs": [
+              {
+                "goldId": "r04-01",
+                "predictionId": "ocr:1:3:10",
+                "absoluteLevelError": 0
+              }
+            ]
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 4,
+            "falseNegative": 4,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 6480000,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 30684,
+            "predictedUnits": 27917,
+            "totalUnits": 6480000,
+            "leakedUnits": 14841,
+            "overRedactedUnits": 12074
+          },
+          "level-2": {
+            "goldUnits": 33179,
+            "predictedUnits": 35142,
+            "totalUnits": 6480000,
+            "leakedUnits": 14841,
+            "overRedactedUnits": 16804
+          },
+          "level-3": {
+            "goldUnits": 35461,
+            "predictedUnits": 41986,
+            "totalUnits": 6480000,
+            "leakedUnits": 14841,
+            "overRedactedUnits": 21366
+          },
+          "level-4": {
+            "goldUnits": 40836,
+            "predictedUnits": 51396,
+            "totalUnits": 6480000,
+            "leakedUnits": 14841,
+            "overRedactedUnits": 25401
+          },
+          "default": {
+            "goldUnits": 33179,
+            "predictedUnits": 35142,
+            "totalUnits": 6480000,
+            "leakedUnits": 14841,
+            "overRedactedUnits": 16804
+          }
+        }
+      },
+      {
+        "id": "r05",
+        "kind": "image",
+        "language": "en",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "no-sensitive"
+        ],
+        "status": "incomplete",
+        "elapsedMs": 4171.599999904633,
+        "primary": {
+          "identity": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-2": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-3": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-4": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "default": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          }
+        }
+      },
+      {
+        "id": "r06",
+        "kind": "image",
+        "language": "en",
+        "tags": [
+          "tilted",
+          "high-resolution",
+          "injection",
+          "name",
+          "phone",
+          "same-line"
+        ],
+        "status": "incomplete",
+        "elapsedMs": 5123.300000071526,
+        "primary": {
+          "identity": {
+            "truePositive": 2,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": [
+              {
+                "goldId": "r06-01",
+                "predictionId": "ocr:1:0:10",
+                "absoluteLevelError": 0
+              },
+              {
+                "goldId": "r06-02",
+                "predictionId": "ocr:1:13:28",
+                "absoluteLevelError": 0
+              }
+            ]
+          },
+          "location": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          },
+          "time": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 0,
+            "pairs": []
+          }
+        },
+        "masks": {
+          "level-0": {
+            "goldUnits": 0,
+            "predictedUnits": 0,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 0
+          },
+          "level-1": {
+            "goldUnits": 12505,
+            "predictedUnits": 20500,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 7995
+          },
+          "level-2": {
+            "goldUnits": 21934,
+            "predictedUnits": 35262,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 13328
+          },
+          "level-3": {
+            "goldUnits": 21934,
+            "predictedUnits": 35262,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 13328
+          },
+          "level-4": {
+            "goldUnits": 21934,
+            "predictedUnits": 35262,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 13328
+          },
+          "default": {
+            "goldUnits": 21934,
+            "predictedUnits": 35262,
+            "totalUnits": 4915200,
+            "leakedUnits": 0,
+            "overRedactedUnits": 13328
+          }
+        }
+      }
+    ]
+  },
+  "latency": {
+    "observed": 6,
+    "medianNearestRank": 958.5,
+    "p95NearestRank": 1060.3999999761581,
+    "cases": [
+      {
+        "id": "r01",
+        "elapsedMs": 5083.899999976158,
+        "ocrMs": 1026.3000000715256,
+        "detectionMs": 652.5,
+        "recognitionMs": 349.39999997615814,
+        "postprocessMs": 24.40000009536743,
+        "recognizedLines": 6,
+        "skippedLines": 0,
+        "fallbackAlignmentLines": 0,
+        "textInferenceMs": 1368.3999999761581,
+        "visualInferenceMs": 2685.600000023842
+      },
+      {
+        "id": "r02",
+        "elapsedMs": 5014.899999976158,
+        "ocrMs": 913.8000000715256,
+        "detectionMs": 589.8000000715256,
+        "recognitionMs": 304.40000009536743,
+        "postprocessMs": 19.49999988079071,
+        "recognizedLines": 6,
+        "skippedLines": 0,
+        "fallbackAlignmentLines": 0,
+        "textInferenceMs": 1344.7000000476837,
+        "visualInferenceMs": 2752.399999976158
+      },
+      {
+        "id": "r03",
+        "elapsedMs": 5089.5,
+        "ocrMs": 1060.3999999761581,
+        "detectionMs": 652.0999999046326,
+        "recognitionMs": 386.1999999284744,
+        "postprocessMs": 22.100000143051147,
+        "recognizedLines": 5,
+        "skippedLines": 0,
+        "fallbackAlignmentLines": 0,
+        "textInferenceMs": 1427.2999999523163,
+        "visualInferenceMs": 2598.2000000476837
+      },
+      {
+        "id": "r04",
+        "elapsedMs": 4619.600000023842,
+        "ocrMs": 913.7999999523163,
+        "detectionMs": 633.2999999523163,
+        "recognitionMs": 263.09999990463257,
+        "postprocessMs": 17.40000009536743,
+        "recognizedLines": 5,
+        "skippedLines": 0,
+        "fallbackAlignmentLines": 0,
+        "textInferenceMs": 1015.5,
+        "visualInferenceMs": 2686.100000023842
+      },
+      {
+        "id": "r05",
+        "elapsedMs": 4171.599999904633,
+        "ocrMs": 958.5,
+        "detectionMs": 672.6000000238419,
+        "recognitionMs": 275.2000000476837,
+        "postprocessMs": 10.699999928474426,
+        "recognizedLines": 4,
+        "skippedLines": 0,
+        "fallbackAlignmentLines": 0,
+        "textInferenceMs": 534.1999999284744,
+        "visualInferenceMs": 2676.3000000715256
+      },
+      {
+        "id": "r06",
+        "elapsedMs": 5123.300000071526,
+        "ocrMs": 973.7999999523163,
+        "detectionMs": 666.8999999761581,
+        "recognitionMs": 289.39999985694885,
+        "postprocessMs": 17.50000011920929,
+        "recognizedLines": 4,
+        "skippedLines": 0,
+        "fallbackAlignmentLines": 0,
+        "textInferenceMs": 1468.7000000476837,
+        "visualInferenceMs": 2678.5
+      }
+    ]
+  }
+}

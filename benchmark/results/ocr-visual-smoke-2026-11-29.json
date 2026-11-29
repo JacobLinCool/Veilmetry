@@ -1,0 +1,619 @@
+{
+  "schemaVersion": 1,
+  "runStartedAt": "2026-11-29T14:01:08.475Z",
+  "complete": true,
+  "provenance": {
+    "environment": {
+      "browserVersion": "158.0.8127.37",
+      "browser": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "MacIntel",
+        "hardwareConcurrency": 18,
+        "gpu": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "shaderF16": true,
+          "memoryBytes": null,
+          "memoryUnavailableReason": "WebGPU exposes limits and adapter information, not device memory size or current GPU memory usage."
+        }
+      },
+      "host": {
+        "platform": "darwin",
+        "release": "25.4.0",
+        "architecture": "arm64",
+        "cpuModel": "Apple M5 Pro",
+        "memoryBytes": 68719476736,
+        "nodeVersion": "v24.2.0"
+      }
+    },
+    "model": {
+      "model": "LiquidAI/LFM3-VL-2B-ONNX",
+      "revision": "66c9ffac70c3d986fe762cb59fb82372c58e97a9",
+      "assets": {
+        "config.json": {
+          "bytes": 2905,
+          "sha256": "18a02e8b5963e38c98683e2c948705ea45220d75f017e9b4bdd9cf54692e6dc3"
+        },
+        "processor_config.json": {
+          "bytes": 1535,
+          "sha256": "d3d5c3f9dc3d3f25c3177ba8bb05938b53c51799244af1ca6406cde78924b84e"
+        },
+        "tokenizer.json": {
+          "bytes": 17908258,
+          "sha256": "a39eed58008cbcbc09e5b629b81338a654269c64cd13348aaa6090f4db75c7e7"
+        },
+        "tokenizer_config.json": {
+          "bytes": 1759,
+          "sha256": "0117c195c81c937dbef42e384fa2850aebd066d14b7ea8345cabfbb5c05e584c"
+        },
+        "onnx/decoder_q4f16.onnx": {
+          "bytes": 273090,
+          "sha256": "4c4612fbbef959f6ef7a931901bf0356072227e0ec588cc6ccfb115005237210"
+        },
+        "onnx/decoder_q4f16.onnx_data": {
+          "bytes": 1314248704,
+          "sha256": "e23b0f5975449165b52b2fb7f16c53cfe90d2574aa86d4f14f8dd2765ca44c26"
+        },
+        "onnx/vision_encoder_q8.onnx": {
+          "bytes": 126353,
+          "sha256": "ea9421f2a7fa8bc401bee96b1077be522b8d448e82e46c9117f2bc90eb01caac"
+        },
+        "onnx/vision_encoder_q8.onnx_data": {
+          "bytes": 196153344,
+          "sha256": "0339112e074698c5e895b53114467fbfe17f0f0ee6577c316b02ccbcd44694f4"
+        },
+        "ocr-det.onnx": {
+          "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/28fe5895c24fd108c19eb3e8479f4ab385fbfc62/inference.onnx",
+          "bytes": 9880512,
+          "sha256": "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e"
+        },
+        "ocr-rec.onnx": {
+          "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.onnx",
+          "bytes": 21159378,
+          "sha256": "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634"
+        },
+        "ocr-rec.yml": {
+          "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.yml",
+          "bytes": 150579,
+          "sha256": "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1"
+        }
+      },
+      "onnxRuntimeWeb": "1.30.0",
+      "backend": "webgpu",
+      "inferenceOffline": true,
+      "ocrBackend": "wasm",
+      "ocrThreads": 1,
+      "comparisonOrder": "legacy-first on odd fixture positions; OCR-first on even fixture positions",
+      "source": "verified loopback model files, seeded into OPFS before prepare"
+    },
+    "dataset": {
+      "name": "Veilmetry Non-text Visual Smoke",
+      "version": 1,
+      "cases": 3
+    },
+    "sha256": {
+      "benchmark/browser.ts": "b548b2284cb46d2edc49a773990da3f3be3fcb9185b7175a081afb39341a073c",
+      "benchmark/fixtures/dataset.json": "074748481af05a13193b63f27f3a27a0be68b95330f54564d52e012b66a4b0be",
+      "benchmark/fixtures/i01.png": "ab93c7db32a10907c448508a920d0e8180faf038214ad3fb742515295ce77cae",
+      "benchmark/fixtures/i02.png": "45087aa70addb38cbec99215eba7a61c7978858b849b64f70f064436c8d4472c",
+      "benchmark/fixtures/i03.png": "225f8657061b548442495d754320d2494d6601e1109c6e599d31ae0bf1f8f399",
+      "benchmark/fixtures/i04.png": "cdebdd97c79a1b31e4a73660e7a958b2c93da85453b44f0fd01459df4fd330df",
+      "benchmark/fixtures/i05.png": "a38748a7b05159e396b2fda28d2b181b5f87c524ddac9ad5c7532209d95cc442",
+      "benchmark/fixtures/i06.png": "94f40de4ae45471402c5fe25e0107321cfdae71f403e4b75ab06b83d578e5a61",
+      "benchmark/fixtures/i07.png": "620cbd40dda2d41468f2c96a34e9fb99f5d591a5dbaf97254336beac3e49e5b3",
+      "benchmark/fixtures/i08.png": "58a6bf193100b19c986c42bd25eb39676267aeaec129a8a3540bbb7c47fed1b6",
+      "benchmark/fixtures/i09.png": "f79ac05f1cb51b68d223b52e39732f2cf71d705e35b8789f8e44708e436c5f00",
+      "benchmark/fixtures/i10.png": "5d51ac671e842b7fd147ee6e94e60477306f53742ff8c25551a22caf76207943",
+      "benchmark/fixtures/tilted/dataset.json": "3376930dd5949a7fc4132e276c986aa38a618aedd4a37ce4dbca0dba73c2181e",
+      "benchmark/fixtures/tilted/r01.png": "8547385cd22a0e6a545190ee1af389b3c75cfed0e189df419fc5d155ccfa9649",
+      "benchmark/fixtures/tilted/r02.png": "f6d6d8dc3a3aecddbf1c2fd201d1425c5b83863bbf55590d01ab7f895d43d46e",
+      "benchmark/fixtures/tilted/r03.png": "b2d358ed8341b7a95898ed89abfd223829e34cf9dba4c526bbb19ced07271557",
+      "benchmark/fixtures/tilted/r04.png": "148b98008517b903b5fb9f5a057d7c36c607ce0f72a0864311e55a5019e1679a",
+      "benchmark/fixtures/tilted/r05.png": "38932388b3856267fbf0899350c3bea1388921bc0564febdc8cec096314906df",
+      "benchmark/fixtures/tilted/r06.png": "860b2ae6461682199c20a97ea1a5b4126f77ec02dbd500f9dfdf0e4c9efa569b",
+      "benchmark/fixtures/visual-smoke/dataset.json": "f9560dfc76b5172a75a9b15cbdef08ce273a78201a5eb5c954b540e5f19eef33",
+      "benchmark/index.html": "5741fdb26d7e812aa6285fbf0e735aa25a8da50ece4ac5409977562a2dd527fb",
+      "benchmark/run.mjs": "562ac3e97639596636eb298bf69ec1b694f5b26f4afe6b5b3a366367ef7c0b48",
+      "packages/model-lfm/src/annotations.test.ts": "2f7ba04839d50c67161f055a46d05828497ca0e3d0b98636ded260580d22b571",
+      "packages/model-lfm/src/annotations.ts": "7e808557023cff5cfbdb1359ff899b2c4152832ea274af082a68807144f5c955",
+      "packages/model-lfm/src/assets.ts": "71adb251ae2814082ffc8ec1944a0b816f4ab95f9ca30e22375a393df3dca49d",
+      "packages/model-lfm/src/image-analysis.test.ts": "6cd7e59eee6d0f53465f2a5aa224aacc3d3181d3a10f9ea606a49869071f2a5f",
+      "packages/model-lfm/src/image-analysis.ts": "fbecac98d46f65fc3a2ae62fcdb360f6791fc191168d7dffb97a92ebdbe6a987",
+      "packages/model-lfm/src/image.ts": "1ccca8c32a81ebb97d5b4a16c2a9ee1f05f4472df701318facaa5621d6d4f6dd",
+      "packages/model-lfm/src/index.ts": "fd60c576914b1827c37e2f40822a0bc226cd2a957dac8ee8b4a31b3a88bead71",
+      "packages/model-lfm/src/integrity.test.ts": "19448540722f01ed261a6a9fc3c013beb7e39b8880e5df86a6b5dda065c9baba",
+      "packages/model-lfm/src/integrity.ts": "5304ece7271f2995bac504f971c68291384c0b99b6038cbb34b5b739884ec118",
+      "packages/model-lfm/src/lfm.worker.ts": "3c03e84046d1461beb5d5a250b38e38a3631b3ffdc9c5958f1bc9104d906ac11",
+      "packages/model-lfm/src/ocr-structured-fields.ts": "cd07e4da21477fe29535294bd39796ecf36999d35feeb0439410a7f1d0808027",
+      "packages/model-lfm/src/ocr/assets.ts": "8c06b4f335ff003f3dd38ed55537d9705b1812078d00377b8bb5b3e661c9d3d5",
+      "packages/model-lfm/src/ocr/detection.ts": "750d4f7ab65c7b555b0066333304a9c950edb37b0f6bb260f631b8235b0576bb",
+      "packages/model-lfm/src/ocr/geometry.test.ts": "926ee349da48e3bc87bc434b87aa4ae324d096ea6f30d1e65cd8f0e0598c6a26",
+      "packages/model-lfm/src/ocr/geometry.ts": "c34c515eb8ad3e5e13b1b369a89ce6d0708fc28aa5128d987232ff81f8bec28f",
+      "packages/model-lfm/src/ocr/index.ts": "eb1fce220d36deaf50fa7156b781cfe17227c40b9b2fc63d576d6202acb35c37",
+      "packages/model-lfm/src/ocr/preprocess.ts": "62cf7b39c42af222714f624028c5e14b30b9316c8e23888b570fbcf021577977",
+      "packages/model-lfm/src/ocr/reading-order.ts": "832335cdcdca542f905befc67d444e2fdf27024c6b442f4dbb5fb3ef1f2a1332",
+      "packages/model-lfm/src/ocr/recognition.ts": "77f712429d02b3bfaad3f55499876287f2e9d09c2db3082f325db81017d4e420",
+      "packages/model-lfm/src/protocol.ts": "b360d75c7d5b18ec9b2afc158015af938a9b78beebe36f41b4dda7feb483a276",
+      "packages/model-lfm/src/refinement.test.ts": "8ea6e43b08f1471ef089ada145a984410b51afb9f41739d51a137ea63c6c2f1f",
+      "packages/model-lfm/src/refinement.ts": "dde8edd929fae228470266d269fac2bfcf8ee81efe8095c3f8cb4da81499ee29",
+      "packages/model-lfm/src/runtime.ts": "e943c05f8eb5e6633dda75d2b1b26d0cbbc5134d406653e047b1b39e65c5af1f",
+      "packages/model-lfm/src/vite-assets.d.ts": "034c090a42ab8076dbde7743e04cc357719a80b05c53c0a1cf7d5caa93a7c1e8",
+      "packages/privacy-core/src/analyzer.ts": "34f3659fa19bbe12aece1bf39df2284ba2756b2a924362614c9a7aaac6effd83",
+      "packages/privacy-core/src/contracts.ts": "690f6b85b35ba66279cd1d6bf247fe3b7914c7d1a93cd391874e358875a39947",
+      "packages/privacy-core/src/geometry.ts": "8daac6408c4d5881eb3fe9a49eeec171a9fcd04b05bd227397ae03f387bd3c78",
+      "packages/privacy-core/src/index.ts": "b3dcbe5abd82f78b6bac0df4c3b75cdd0b0696be88db8c15736123ed48755b1a",
+      "packages/privacy-core/src/overrides.ts": "7f3599fbf7cb4f0b6cb9e97ee3b38fc12f0bffad0cfe09a7b85cc75654b23dfd",
+      "packages/privacy-core/src/policy.ts": "41fdffe6a995ca1881d8933cd72d7f99729ded4118ef1d2afceba32a2864de23",
+      "packages/privacy-core/src/quad.ts": "de94a55478a69bef4260c23f083bb3c90e6ae61c8db8fc7ffa065d9a4120fce7",
+      "packages/privacy-core/src/sanitizer.ts": "dc244a5f675383037c5fa8a6060e8de9e7d291c435cbe3b1870ffc9c2b2c8032",
+      "packages/privacy-core/src/validation.ts": "808af4ccbeb78b8907ba6894e087d106d568e2c32e5d3f993279b9f259542cc3",
+      "packages/privacy-core/src/verifier.ts": "0a018e60e0303243e2ae362925f0ed1debc444f17d5837a2f134e877dae40702",
+      "pnpm-lock.yaml": "db6eae71b846f15fca5cab62c7a875649469cab09ac0a865538ad01f4845290f"
+    },
+    "externalRequests": {
+      "preparation": [],
+      "inference": []
+    }
+  },
+  "cases": [
+    {
+      "id": "i07",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:241:96:243:261",
+          "region": {
+            "kind": "image",
+            "x": 241,
+            "y": 96,
+            "width": 243,
+            "height": 261
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:180:96:360:384",
+          "region": {
+            "kind": "image",
+            "x": 180,
+            "y": 96,
+            "width": 360,
+            "height": 384
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[335,200,671,742]}, {\"category\":\"identity\",\"level\":1,\"bbox_2d\":[250,200,750,1000]}]",
+      "elapsedMs": 2287.899999976158
+    },
+    {
+      "id": "i08",
+      "status": "complete",
+      "annotations": [
+        {
+          "id": "lfm:image:213:51:296:361",
+          "region": {
+            "kind": "image",
+            "x": 213,
+            "y": 51,
+            "width": 296,
+            "height": 361
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:508:52:92:93",
+          "region": {
+            "kind": "image",
+            "x": 508,
+            "y": 52,
+            "width": 92,
+            "height": 93
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "lfm:image:0:394:720:86",
+          "region": {
+            "kind": "image",
+            "x": 0,
+            "y": 394,
+            "width": 720,
+            "height": 86
+          },
+          "minimumDisclosure": {
+            "location": 1
+          }
+        },
+        {
+          "id": "lfm:image:0:0:720:480",
+          "region": {
+            "kind": "image",
+            "x": 0,
+            "y": 0,
+            "width": 720,
+            "height": 480
+          },
+          "minimumDisclosure": {
+            "time": 1
+          }
+        }
+      ],
+      "issues": [],
+      "rawOutput": "[{\"category\":\"identity\",\"level\":1,\"bbox_2d\":[296,107,706,858]}, {\"category\":\"identity\",\"level\":1,\"bbox_2d\":[706,109,833,301]}, {\"category\":\"identity\",\"level\":2,\"bbox_2d\":[296,107,706,858]}, {\"category\":\"location\",\"level\":1,\"bbox_2d\":[0,821,1000,1000]}, {\"category\":\"time\",\"level\":1,\"bbox_2d\":[0,0,1000,1000]}]",
+      "elapsedMs": 3012.3000000715256
+    },
+    {
+      "id": "i09",
+      "status": "complete",
+      "annotations": [],
+      "issues": [],
+      "rawOutput": "[]",
+      "elapsedMs": 1685.5
+    }
+  ],
+  "paired": {
+    "ocr": [
+      {
+        "id": "i07",
+        "status": "incomplete",
+        "annotations": [
+          {
+            "id": "lfm:image:181:63:359:417",
+            "region": {
+              "kind": "image",
+              "x": 181,
+              "y": 63,
+              "width": 359,
+              "height": 417
+            },
+            "minimumDisclosure": {
+              "identity": 2
+            }
+          }
+        ],
+        "issues": [
+          {
+            "code": "truncated-array"
+          }
+        ],
+        "rawOutput": "[{\"feature\": \"face\", \"category\": \"face\", \"level\": \"0\", \"bbox_2d\": [252, 133, 750, 998], \"bbox_2d\": [252, 133, 750, 998]}",
+        "ocr": {
+          "recognition": {
+            "backend": "wasm",
+            "lines": [
+              {
+                "text": "A",
+                "region": {
+                  "kind": "image-quad",
+                  "points": [
+                    {
+                      "x": 211.28319204345692,
+                      "y": 65.93967084886131
+                    },
+                    {
+                      "x": 538.514361596519,
+                      "y": 85.13723279597426
+                    },
+                    {
+                      "x": 512.8859807526588,
+                      "y": 480
+                    },
+                    {
+                      "x": 185.6548111995968,
+                      "y": 480
+                    }
+                  ]
+                },
+                "box": {
+                  "kind": "image",
+                  "x": 185,
+                  "y": 65,
+                  "width": 354,
+                  "height": 415
+                },
+                "crop": {
+                  "points": [
+                    {
+                      "x": 211.28319204345692,
+                      "y": 65.93967084886131
+                    },
+                    {
+                      "x": 538.514361596519,
+                      "y": 85.13723279597426
+                    },
+                    {
+                      "x": 512.8859807526588,
+                      "y": 480
+                    },
+                    {
+                      "x": 185.6548111995968,
+                      "y": 480
+                    }
+                  ],
+                  "width": 327.7938143281202,
+                  "height": 414.85270889970974
+                },
+                "confidence": 0.19653086364269257,
+                "detectionConfidence": 0.6287380223416029,
+                "glyphs": [],
+                "alignment": "line"
+              }
+            ],
+            "skippedLines": 0,
+            "timings": {
+              "detectMs": 196,
+              "recognizeMs": 47.39999997615814,
+              "postprocessMs": 9.5,
+              "totalMs": 252.89999997615814
+            }
+          },
+          "text": [
+            {
+              "offset": 0,
+              "length": 1,
+              "rawOutput": "[].",
+              "elapsedMs": 482.2999999523163
+            }
+          ],
+          "visual": {
+            "rawOutput": "[{\"feature\": \"face\", \"category\": \"face\", \"level\": \"0\", \"bbox_2d\": [252, 133, 750, 998], \"bbox_2d\": [252, 133, 750, 998]}",
+            "elapsedMs": 2332.399999976158
+          }
+        },
+        "elapsedMs": 3068.399999976158
+      },
+      {
+        "id": "i08",
+        "status": "incomplete",
+        "annotations": [],
+        "issues": [
+          {
+            "code": "ocr-unreadable"
+          },
+          {
+            "code": "invalid-region",
+            "row": 0
+          }
+        ],
+        "rawOutput": "[{\"feature\": \"landmark\", \"category\": \"landmark\", \"level\": \"1\", \"bbox_2d\": [298, 109, 706, 858], \"bbox_2d\": [0, 0, 1000, 1000], \"location\": \"center\"}]",
+        "ocr": {
+          "recognition": {
+            "backend": "wasm",
+            "lines": [],
+            "skippedLines": 1,
+            "timings": {
+              "detectMs": 280.60000002384186,
+              "recognizeMs": 70.20000004768372,
+              "postprocessMs": 9.99999988079071,
+              "totalMs": 360.7999999523163
+            }
+          },
+          "text": [],
+          "visual": {
+            "rawOutput": "[{\"feature\": \"landmark\", \"category\": \"landmark\", \"level\": \"1\", \"bbox_2d\": [298, 109, 706, 858], \"bbox_2d\": [0, 0, 1000, 1000], \"location\": \"center\"}]",
+            "elapsedMs": 2276.600000023842
+          }
+        },
+        "elapsedMs": 2637.7999999523163
+      },
+      {
+        "id": "i09",
+        "status": "incomplete",
+        "annotations": [],
+        "issues": [
+          {
+            "code": "invalid-row",
+            "row": 0
+          },
+          {
+            "code": "invalid-row",
+            "row": 1
+          },
+          {
+            "code": "invalid-row",
+            "row": 2
+          }
+        ],
+        "rawOutput": "[{\"feature\": \"landmark\", \"location\": \"bottom-left\", \"bbox_2d\": [95, 202, 438, 758], \"label\": \"black square\"}, {\"feature\": \"landmark\", \"location\": \"bottom-right\", \"bbox_2d\": [483, 275, 898, 798], \"label\": \"black square\"}, {\"feature\": \"landmark\", \"location\": \"top-center\", \"bbox_2d\": [587, 176, 671, 294], \"label\": \"red triangle\"}]",
+        "ocr": {
+          "recognition": {
+            "backend": "wasm",
+            "lines": [
+              {
+                "text": "O",
+                "region": {
+                  "kind": "image-quad",
+                  "points": [
+                    {
+                      "x": 71.90298100871732,
+                      "y": 99.3051369863014
+                    },
+                    {
+                      "x": 312.6424735367372,
+                      "y": 99.30513698630138
+                    },
+                    {
+                      "x": 312.6424735367372,
+                      "y": 360.6948630136986
+                    },
+                    {
+                      "x": 71.90298100871735,
+                      "y": 360.69486301369864
+                    }
+                  ]
+                },
+                "box": {
+                  "kind": "image",
+                  "x": 71,
+                  "y": 99,
+                  "width": 242,
+                  "height": 262
+                },
+                "crop": {
+                  "points": [
+                    {
+                      "x": 71.90298100871732,
+                      "y": 99.3051369863014
+                    },
+                    {
+                      "x": 312.6424735367372,
+                      "y": 99.30513698630138
+                    },
+                    {
+                      "x": 312.6424735367372,
+                      "y": 360.6948630136986
+                    },
+                    {
+                      "x": 71.90298100871735,
+                      "y": 360.69486301369864
+                    }
+                  ],
+                  "width": 240.7394925280199,
+                  "height": 261.3897260273972
+                },
+                "confidence": 0.8762089610099792,
+                "detectionConfidence": 0.8395623640406381,
+                "glyphs": [
+                  {
+                    "start": 0,
+                    "end": 1,
+                    "confidence": 0.8762089610099792,
+                    "quad": {
+                      "kind": "image-quad",
+                      "points": [
+                        {
+                          "x": 71.90298100871732,
+                          "y": 99.3051369863014
+                        },
+                        {
+                          "x": 312.6424735367372,
+                          "y": 99.30513698630138
+                        },
+                        {
+                          "x": 312.6424735367372,
+                          "y": 360.69486301369864
+                        },
+                        {
+                          "x": 71.90298100871735,
+                          "y": 360.69486301369864
+                        }
+                      ]
+                    },
+                    "box": {
+                      "kind": "image",
+                      "x": 71,
+                      "y": 99,
+                      "width": 242,
+                      "height": 262
+                    },
+                    "cropStart": 0,
+                    "cropEnd": 1
+                  }
+                ],
+                "alignment": "glyphs"
+              },
+              {
+                "text": "è",
+                "region": {
+                  "kind": "image-quad",
+                  "points": [
+                    {
+                      "x": 356.69908913070054,
+                      "y": 134.8890758174728
+                    },
+                    {
+                      "x": 645.8291179670146,
+                      "y": 144.55420118787953
+                    },
+                    {
+                      "x": 637.5923356976635,
+                      "y": 380.1261740913197
+                    },
+                    {
+                      "x": 348.4623068613495,
+                      "y": 370.4610487209129
+                    }
+                  ]
+                },
+                "box": {
+                  "kind": "image",
+                  "x": 348,
+                  "y": 134,
+                  "width": 298,
+                  "height": 247
+                },
+                "crop": {
+                  "points": [
+                    {
+                      "x": 356.69908913070054,
+                      "y": 134.8890758174728
+                    },
+                    {
+                      "x": 645.8291179670146,
+                      "y": 144.55420118787953
+                    },
+                    {
+                      "x": 637.5923356976635,
+                      "y": 380.1261740913197
+                    },
+                    {
+                      "x": 348.4623068613495,
+                      "y": 370.4610487209129
+                    }
+                  ],
+                  "width": 289.29152808769476,
+                  "height": 235.71592860850927
+                },
+                "confidence": 0.16552159190177917,
+                "detectionConfidence": 0.8369070670916927,
+                "glyphs": [],
+                "alignment": "line"
+              }
+            ],
+            "skippedLines": 0,
+            "timings": {
+              "detectMs": 199.20000004768372,
+              "recognizeMs": 95.29999995231628,
+              "postprocessMs": 8.100000023841858,
+              "totalMs": 302.60000002384186
+            }
+          },
+          "text": [
+            {
+              "offset": 0,
+              "length": 3,
+              "rawOutput": "[].",
+              "elapsedMs": 484.5
+            }
+          ],
+          "visual": {
+            "rawOutput": "[{\"feature\": \"landmark\", \"location\": \"bottom-left\", \"bbox_2d\": [95, 202, 438, 758], \"label\": \"black square\"}, {\"feature\": \"landmark\", \"location\": \"bottom-right\", \"bbox_2d\": [483, 275, 898, 798], \"label\": \"black square\"}, {\"feature\": \"landmark\", \"location\": \"top-center\", \"bbox_2d\": [587, 176, 671, 294], \"label\": \"red triangle\"}]",
+            "elapsedMs": 2854.7000000476837
+          }
+        },
+        "elapsedMs": 3642.2999999523163
+      }
+    ]
+  },
+  "preparation": {
+    "capability": {
+      "supported": true
+    },
+    "seedMs": 2024.5,
+    "prepareMs": 16872.699999928474
+  },
+  "runFinishedAt": "2026-11-29T14:01:43.772Z"
+}

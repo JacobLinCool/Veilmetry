@@ -1,0 +1,75 @@
+{
+  "name": "Veilmetry Non-text Visual Smoke",
+  "version": 1,
+  "license": "MIT",
+  "reference": "../dataset.json",
+  "cases": [
+    {
+      "id": "i07",
+      "kind": "image",
+      "language": "none",
+      "tags": [
+        "face",
+        "procedural-illustration"
+      ],
+      "image": "../i07.png",
+      "width": 720,
+      "height": 480,
+      "annotations": [
+        {
+          "id": "i07-01",
+          "region": {
+            "kind": "image",
+            "x": 241,
+            "y": 97,
+            "width": 239,
+            "height": 258
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "i08",
+      "kind": "image",
+      "language": "none",
+      "tags": [
+        "landmark",
+        "procedural-illustration"
+      ],
+      "image": "../i08.png",
+      "width": 720,
+      "height": 480,
+      "annotations": [
+        {
+          "id": "i08-01",
+          "region": {
+            "kind": "image",
+            "x": 215,
+            "y": 54,
+            "width": 291,
+            "height": 355
+          },
+          "minimumDisclosure": {
+            "location": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "i09",
+      "kind": "image",
+      "language": "none",
+      "tags": [
+        "no-sensitive",
+        "procedural-illustration"
+      ],
+      "image": "../i09.png",
+      "width": 720,
+      "height": 480,
+      "annotations": []
+    }
+  ]
+}

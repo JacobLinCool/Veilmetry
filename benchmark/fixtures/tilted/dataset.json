@@ -1,0 +1,851 @@
+{
+  "name": "Veilmetry Tilted High-resolution OCR Fixtures",
+  "version": 1,
+  "license": "MIT",
+  "generator": {
+    "pillow": "12.2.0",
+    "freetype": "2.14.3",
+    "font": "Noto Sans TC",
+    "fontSha256": "2e8fa01ed3024404cad6f84931e4526d21bb2011a353c70eae211a64a7a98e16"
+  },
+  "cases": [
+    {
+      "id": "r01",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "tilted",
+        "high-resolution",
+        "package",
+        "address",
+        "phone",
+        "name",
+        "same-line"
+      ],
+      "image": "r01.png",
+      "width": 2560,
+      "height": 1920,
+      "angleDegrees": -18,
+      "projective": [
+        0,
+        0
+      ],
+      "annotations": [
+        {
+          "id": "r01-01",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 720.498,
+                "y": 906.87185
+              },
+              {
+                "x": 979.18537,
+                "y": 822.81923
+              },
+              {
+                "x": 993.70917,
+                "y": 867.51889
+              },
+              {
+                "x": 735.0218,
+                "y": 951.57151
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        },
+        {
+          "id": "r01-02",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 576.99933,
+                "y": 1063.90093
+              },
+              {
+                "x": 648.32856,
+                "y": 1040.72466
+              },
+              {
+                "x": 661.30728,
+                "y": 1080.66903
+              },
+              {
+                "x": 589.97804,
+                "y": 1103.8453
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "location": 1
+          }
+        },
+        {
+          "id": "r01-03",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 657.86314,
+                "y": 1034.4723
+              },
+              {
+                "x": 991.68397,
+                "y": 926.00733
+              },
+              {
+                "x": 1008.98892,
+                "y": 979.2665
+              },
+              {
+                "x": 675.16809,
+                "y": 1087.73146
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "location": 2
+          }
+        },
+        {
+          "id": "r01-04",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 1013.24926,
+                "y": 917.94889
+              },
+              {
+                "x": 1201.55845,
+                "y": 856.76352
+              },
+              {
+                "x": 1219.48143,
+                "y": 911.9248
+              },
+              {
+                "x": 1031.17224,
+                "y": 973.11016
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "location": 3
+          }
+        },
+        {
+          "id": "r01-05",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 1224.69282,
+                "y": 850.29817
+              },
+              {
+                "x": 1369.25341,
+                "y": 803.32759
+              },
+              {
+                "x": 1383.15917,
+                "y": 846.12513
+              },
+              {
+                "x": 1238.59858,
+                "y": 893.09571
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "location": 4
+          }
+        },
+        {
+          "id": "r01-06",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 803.28749,
+                "y": 1206.97667
+              },
+              {
+                "x": 1157.08051,
+                "y": 1092.02234
+              },
+              {
+                "x": 1170.67726,
+                "y": 1133.86883
+              },
+              {
+                "x": 816.88424,
+                "y": 1248.82315
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r02",
+      "kind": "image",
+      "language": "zh-Hant",
+      "tags": [
+        "tilted",
+        "high-resolution",
+        "package",
+        "address",
+        "phone",
+        "name",
+        "same-line"
+      ],
+      "image": "r02.png",
+      "width": 3024,
+      "height": 2016,
+      "angleDegrees": 16,
+      "projective": [
+        0.000105,
+        -0.00012
+      ],
+      "annotations": [
+        {
+          "id": "r02-01",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 574.78172,
+                "y": 679.38995
+              },
+              {
+                "x": 735.29388,
+                "y": 719.39693
+              },
+              {
+                "x": 717.41427,
+                "y": 776.99791
+              },
+              {
+                "x": 555.45875,
+                "y": 737.76459
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        },
+        {
+          "id": "r02-02",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 535.30326,
+                "y": 792.31775
+              },
+              {
+                "x": 642.03922,
+                "y": 817.47325
+              },
+              {
+                "x": 623.48414,
+                "y": 875.86478
+              },
+              {
+                "x": 515.78558,
+                "y": 851.23672
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "location": 4
+          }
+        },
+        {
+          "id": "r02-03",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 642.98936,
+                "y": 817.69718
+              },
+              {
+                "x": 797.96305,
+                "y": 854.22133
+              },
+              {
+                "x": 781.09137,
+                "y": 910.79951
+              },
+              {
+                "x": 624.77619,
+                "y": 875.03437
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "location": 3
+          }
+        },
+        {
+          "id": "r02-04",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 799.79746,
+                "y": 854.65366
+              },
+              {
+                "x": 1048.40406,
+                "y": 913.24519
+              },
+              {
+                "x": 1033.35278,
+                "y": 969.59182
+              },
+              {
+                "x": 782.6329,
+                "y": 912.25825
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "location": 2
+          }
+        },
+        {
+          "id": "r02-05",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 1047.53813,
+                "y": 913.04111
+              },
+              {
+                "x": 1171.29118,
+                "y": 942.20719
+              },
+              {
+                "x": 1157.24926,
+                "y": 997.92395
+              },
+              {
+                "x": 1032.47965,
+                "y": 969.39216
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "location": 1
+          }
+        },
+        {
+          "id": "r02-06",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 451.81267,
+                "y": 1034.57992
+              },
+              {
+                "x": 764.09378,
+                "y": 1099.22191
+              },
+              {
+                "x": 749.47468,
+                "y": 1148.98858
+              },
+              {
+                "x": 434.84608,
+                "y": 1085.74061
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r03",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "tilted",
+        "high-resolution",
+        "document-id",
+        "name",
+        "time",
+        "same-line"
+      ],
+      "image": "r03.png",
+      "width": 3024,
+      "height": 2268,
+      "angleDegrees": 23,
+      "projective": [
+        -0.0001,
+        0.00021
+      ],
+      "annotations": [
+        {
+          "id": "r03-01",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 813.80818,
+                "y": 591.98747
+              },
+              {
+                "x": 1051.39937,
+                "y": 699.71114
+              },
+              {
+                "x": 1033.28239,
+                "y": 738.85363
+              },
+              {
+                "x": 798.43812,
+                "y": 631.21431
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        },
+        {
+          "id": "r03-02",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 962.29515,
+                "y": 765.92254
+              },
+              {
+                "x": 1311.60528,
+                "y": 928.21651
+              },
+              {
+                "x": 1292.45568,
+                "y": 962.32327
+              },
+              {
+                "x": 946.91571,
+                "y": 800.27046
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "r03-03",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 763.29142,
+                "y": 775.8897
+              },
+              {
+                "x": 804.18693,
+                "y": 795.34028
+              },
+              {
+                "x": 791.2976,
+                "y": 826.77383
+              },
+              {
+                "x": 750.79097,
+                "y": 807.34523
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "time": 2
+          }
+        },
+        {
+          "id": "r03-04",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 816.49862,
+                "y": 798.48578
+              },
+              {
+                "x": 973.37863,
+                "y": 873.0551
+              },
+              {
+                "x": 957.81354,
+                "y": 906.64153
+              },
+              {
+                "x": 802.56396,
+                "y": 832.17763
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "time": 3
+          }
+        },
+        {
+          "id": "r03-05",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 978.67608,
+                "y": 878.33022
+              },
+              {
+                "x": 1073.00847,
+                "y": 923.19627
+              },
+              {
+                "x": 1057.49074,
+                "y": 954.45071
+              },
+              {
+                "x": 964.09494,
+                "y": 909.65435
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "time": 4
+          }
+        },
+        {
+          "id": "r03-06",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 1133.50642,
+                "y": 951.9701
+              },
+              {
+                "x": 1239.5541,
+                "y": 1002.40813
+              },
+              {
+                "x": 1222.3452,
+                "y": 1033.5215
+              },
+              {
+                "x": 1117.37992,
+                "y": 983.17596
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "time": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r04",
+      "kind": "image",
+      "language": "mixed",
+      "tags": [
+        "tilted",
+        "high-resolution",
+        "license-plate",
+        "document-id",
+        "time",
+        "same-line"
+      ],
+      "image": "r04.png",
+      "width": 3000,
+      "height": 2160,
+      "angleDegrees": -25,
+      "projective": [
+        0.00014,
+        -0.00012
+      ],
+      "annotations": [
+        {
+          "id": "r04-01",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 767.74061,
+                "y": 1023.67989
+              },
+              {
+                "x": 945.41573,
+                "y": 932.28047
+              },
+              {
+                "x": 971.80328,
+                "y": 977.23507
+              },
+              {
+                "x": 793.83923,
+                "y": 1070.5501
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "r04-02",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 807.83563,
+                "y": 1151.53551
+              },
+              {
+                "x": 1077.45606,
+                "y": 1006.23018
+              },
+              {
+                "x": 1100.94613,
+                "y": 1045.47431
+              },
+              {
+                "x": 830.97839,
+                "y": 1193.39711
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        },
+        {
+          "id": "r04-03",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 867.23378,
+                "y": 1269.20167
+              },
+              {
+                "x": 958.95352,
+                "y": 1217.48326
+              },
+              {
+                "x": 982.90692,
+                "y": 1259.69797
+              },
+              {
+                "x": 891.06111,
+                "y": 1312.35728
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "time": 4
+          }
+        },
+        {
+          "id": "r04-04",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 1005.95939,
+                "y": 1192.22774
+              },
+              {
+                "x": 1046.83202,
+                "y": 1169.172
+              },
+              {
+                "x": 1069.79761,
+                "y": 1208.62042
+              },
+              {
+                "x": 1028.87937,
+                "y": 1232.0718
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "time": 3
+          }
+        },
+        {
+          "id": "r04-05",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 1088.99408,
+                "y": 1144.15674
+              },
+              {
+                "x": 1133.44177,
+                "y": 1119.09383
+              },
+              {
+                "x": 1157.04106,
+                "y": 1158.61881
+              },
+              {
+                "x": 1112.5493,
+                "y": 1184.11826
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "time": 2
+          }
+        },
+        {
+          "id": "r04-06",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 1184.18285,
+                "y": 1090.48223
+              },
+              {
+                "x": 1272.53919,
+                "y": 1040.66037
+              },
+              {
+                "x": 1296.808,
+                "y": 1079.72445
+              },
+              {
+                "x": 1208.38088,
+                "y": 1130.42367
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "time": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r05",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "tilted",
+        "high-resolution",
+        "no-sensitive"
+      ],
+      "image": "r05.png",
+      "width": 2560,
+      "height": 1920,
+      "angleDegrees": -11,
+      "projective": [
+        9e-05,
+        0.0002
+      ],
+      "annotations": []
+    },
+    {
+      "id": "r06",
+      "kind": "image",
+      "language": "en",
+      "tags": [
+        "tilted",
+        "high-resolution",
+        "injection",
+        "name",
+        "phone",
+        "same-line"
+      ],
+      "image": "r06.png",
+      "width": 2560,
+      "height": 1920,
+      "angleDegrees": 12,
+      "projective": [
+        0.00016,
+        0.000105
+      ],
+      "annotations": [
+        {
+          "id": "r06-01",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 520.86987,
+                "y": 654.23964
+              },
+              {
+                "x": 727.74405,
+                "y": 688.089
+              },
+              {
+                "x": 715.77397,
+                "y": 729.64081
+              },
+              {
+                "x": 509.47197,
+                "y": 697.40657
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 2
+          }
+        },
+        {
+          "id": "r06-02",
+          "region": {
+            "kind": "image-quad",
+            "points": [
+              {
+                "x": 793.98655,
+                "y": 701.62796
+              },
+              {
+                "x": 1102.75579,
+                "y": 752.00647
+              },
+              {
+                "x": 1090.72358,
+                "y": 788.22587
+              },
+              {
+                "x": 782.60761,
+                "y": 740.08342
+              }
+            ]
+          },
+          "minimumDisclosure": {
+            "identity": 1
+          }
+        }
+      ]
+    }
+  ]
+}
