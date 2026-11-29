@@ -1,0 +1,30 @@
+{
+  "name": "@veilmetry/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": { "#lib/*": "./src/lib/*" },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "svelte-kit sync && vite build && node ../../scripts/finalize-web.mjs build",
+    "preview": "node ../../scripts/serve-web.mjs --directory build",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p src/service-worker"
+  },
+  "dependencies": {
+    "@veilmetry/model-lfm": "workspace:*",
+    "@veilmetry/privacy-core": "workspace:*",
+    "@lucide/svelte": "^1.82.0"
+  },
+  "devDependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "@sveltejs/adapter-static": "4.0.1",
+    "@sveltejs/kit": "3.1.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "@tailwindcss/vite": "^4.1.18",
+    "svelte": "^5.57.1",
+    "svelte-check": "^4.3.4",
+    "tailwindcss": "^4.1.18",
+    "typescript": "6.0.3",
+    "vite": "^8.0.12"
+  }
+}

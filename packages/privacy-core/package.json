@@ -1,0 +1,21 @@
+{
+  "name": "@veilmetry/privacy-core",
+  "version": "0.1.0",
+  "description": "Platform-independent privacy analysis and deterministic redaction",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run test"
+  },
+  "license": "MIT"
+}

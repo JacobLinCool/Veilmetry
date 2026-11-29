@@ -78,6 +78,8 @@ web_modules/
 .env.test.local
 .env.production.local
 .env.local
+.env.*
+!.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -134,3 +136,18 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# SvelteKit and verification output
+.svelte-kit/
+apps/web/build/
+playwright-report/
+test-results/
+
+# Local release and UX review captures
+docs/release-evidence/
+docs/ux-evidence/
+.DS_Store
+
+# Locally downloaded model weights
+*.onnx
+*.onnx_data
