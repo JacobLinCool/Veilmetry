@@ -198,7 +198,7 @@ export function describeModelProgress({ t, formatBytes }: I18n, progress: ModelP
     case 'generate': {
       const label = t(task === 'refine' ? 'model.progress.generateRefine' : 'model.progress.generateAnalyze');
       const count = progress.loaded;
-      return count ? t(count === 1 ? 'model.progress.generateOne' : 'model.progress.generateCount', { label, count }) : label;
+      return count ? t('model.progress.generateCount', { label, count }) : label;
     }
     case 'validate':
       return t(task === 'refine' ? 'model.progress.validateRefine' : 'model.progress.validateAnalyze');

@@ -171,7 +171,7 @@
       if (shared) notification = () => t('workspace.shareReceived');
       else if (arrival?.status === 'received') error = () => t('workspace.shareExpired');
       else if (arrival?.status === 'error') error = () => t('workspace.shareError');
-      if (migrated) notification = () => t(migrated === 1 ? 'workspace.migratedOne' : 'workspace.migrated', { count: migrated });
+      if (migrated) notification = () => t('workspace.migrated', { count: migrated });
     });
     void restorePreferences();
     return () => {
@@ -390,7 +390,7 @@
     workspace.addImages(accepted, fromClipboard);
     resetView('edit');
     railOpen = false;
-    notification = () => t(accepted.length === 1 ? 'workspace.importedOne' : 'workspace.imported', { count: accepted.length });
+    notification = () => t('workspace.imported', { count: accepted.length });
   }
 
   async function pasteImages() {
@@ -704,7 +704,7 @@
       <button class="button bordered" type="button" onclick={() => model.cancel()} data-testid="analysis-cancel">{t('common.cancelAnalysis')}</button>
     {:else if analysisStatus === 'complete'}
       {@const count = active?.annotations.length ?? 0}
-      <span>{count ? t(count === 1 ? 'analysis.completeOne' : 'analysis.completeCount', { count }) : t('analysis.empty')}</span>
+      <span>{count ? t('analysis.completeCount', { count }) : t('analysis.empty')}</span>
     {:else if analysisStatus === 'incomplete'}
       <span><strong>{t('analysis.incomplete')}</strong>
         <small>{analysisReason ? t('analysis.incompleteReason', { reason: analysisReason }) : t('analysis.incompleteFallback')}</small></span>
@@ -836,7 +836,7 @@
 
         {#if invisibleCount}
           <div class="notice inline-notice feedback-row" data-testid="hidden-format-warning">
-            <span role="status">{t(invisibleCount === 1 ? 'editor.hiddenOne' : 'editor.hiddenCount', { count: invisibleCount })}</span>
+            <span role="status">{t('editor.hiddenCount', { count: invisibleCount })}</span>
             <button class="button bordered" type="button" onclick={removeInvisibleCharacters} data-testid="remove-hidden-format">{t('editor.removeHidden')}</button>
           </div>
         {/if}

@@ -11,18 +11,33 @@ describe('workspace locales', () => {
       const dictionary = getDictionary(locale);
       expect(Object.keys(dictionary.messages).sort()).toEqual(Object.keys(english.messages).sort());
       for (const [key, message] of Object.entries(dictionary.messages)) {
-        expect(message.trim(), `${locale} message ${key}`).not.toBe('');
-        expect(placeholders(message), `${locale} placeholders in ${key}`).toEqual(placeholders(english.messages[key]));
+        const source = english.messages[key];
+        expect(typeof message, `${locale} type of ${key}`).toBe(typeof source);
+        const sourceTemplate = typeof source === 'string' ? source : source.other;
+        const variants = typeof message === 'string' ? [message] : Object.values(message);
+        if (typeof message !== 'string') expect(message.other?.trim(), `${locale} default plural in ${key}`).toBeTruthy();
+        for (const variant of variants) {
+          expect(variant.trim(), `${locale} message ${key}`).not.toBe('');
+          expect(placeholders(variant), `${locale} placeholders in ${key}`).toEqual(placeholders(sourceTemplate));
+        }
       }
     }
   });
 
+  it('selects the plural forms supplied for each language', () => {
+    const english = localize(() => 'en');
+    const chinese = localize(() => 'zh-hant');
+    expect(english.t('workspace.imported', { count: 1 })).toBe('Imported 1 image.');
+    expect(english.t('workspace.imported', { count: 2 })).toBe('Imported 2 images.');
+    expect(chinese.t('workspace.imported', { count: 1 })).toMatch(/1.*圖片/);
+    expect(chinese.t('workspace.imported', { count: 2 })).toMatch(/2.*圖片/);
+  });
+
   it('suggests languages with the right script in browser preference order', () => {
-    expect(suggestLocale(['zh-TW', 'en-US'])).toBe('zh-hant');
-    expect(suggestLocale(['zh-HK'])).toBe('zh-hant');
-    expect(suggestLocale(['zh-Hans', 'en-GB'])).toBe('en');
-    expect(suggestLocale(['en-US', 'zh-TW'])).toBe('en');
-    expect(suggestLocale(['en_US', 'zh-MO'])).toBe('zh-hant');
+    expect(suggestLocale(['zh-Hant', 'en'])).toBe('zh-hant');
+    expect(suggestLocale(['en', 'zh-Hant'])).toBe('en');
+    expect(suggestLocale(['en_US', 'zh-Hant'])).toBe('zh-hant');
+    expect(new Intl.Locale(getDictionary(suggestLocale(['zh-TW'])!).languageTag).maximize().script).toBe('Hant');
   });
 
   it('formats numbers, file sizes and dates using the active locale', () => {

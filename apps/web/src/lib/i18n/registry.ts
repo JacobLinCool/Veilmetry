@@ -1,3 +1,6 @@
+type PluralMessages = { other: string } & Partial<Record<Intl.LDMLPluralRule, string>>;
+export type LocaleMessage = string | PluralMessages;
+
 export interface LocaleDictionary {
   languageName: string;
   languageTag: string;
@@ -9,7 +12,7 @@ export interface LocaleDictionary {
     manifestDescription: string;
     shareImageAlt: string;
   };
-  messages: Record<string, string>;
+  messages: Record<string, LocaleMessage>;
 }
 
 export const defaultLocale = 'en';
@@ -43,14 +46,19 @@ export function shareTargetPath(locale: string): string {
 }
 
 export function suggestLocale(languages: readonly string[]): string | undefined {
+  const available = localeIds.map((id) => ({ id, locale: new Intl.Locale(getDictionary(id).languageTag) }));
   for (const tag of languages) {
     try {
-      const preferred = new Intl.Locale(tag).maximize();
-      const match = localeIds.find((locale) => {
-        const available = new Intl.Locale(getDictionary(locale).languageTag).maximize();
-        return available.language === preferred.language && available.script === preferred.script;
+      const requested = new Intl.Locale(tag);
+      const preferred = requested.maximize();
+      const exact = available.find(({ locale }) => locale.baseName === requested.baseName);
+      if (exact) return exact.id;
+      const matching = available.filter(({ locale }) => {
+        const expanded = locale.maximize();
+        return expanded.language === preferred.language && expanded.script === preferred.script;
       });
-      if (match) return match;
+      const regionMatch = matching.find(({ locale }) => locale.maximize().region === preferred.region);
+      if (regionMatch || matching[0]) return (regionMatch ?? matching[0]).id;
     } catch {
       // A host may provide a malformed language tag before a supported one.
     }

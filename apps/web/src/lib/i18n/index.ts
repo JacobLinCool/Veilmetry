@@ -21,7 +21,15 @@ export function localize(getLocale: () => string): I18n {
     t(key, params) {
       const message = getDictionary(getLocale()).messages[key] ?? getDictionary(defaultLocale).messages[key];
       if (message === undefined) throw new Error(`Missing translation: ${key}`);
-      return message.replace(/\{(\w+)\}/g, (placeholder, param: string) => {
+      let template: string;
+      if (typeof message === 'string') {
+        template = message;
+      } else {
+        if (typeof params?.count !== 'number') throw new Error(`Missing plural count: ${key}`);
+        const category = new Intl.PluralRules(language()).select(params.count);
+        template = message[category] ?? message.other;
+      }
+      return template.replace(/\{(\w+)\}/g, (placeholder, param: string) => {
         const value = params?.[param];
         if (value === undefined) return placeholder;
         return typeof value === 'number' ? formatNumber(value) : value;

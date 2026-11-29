@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
@@ -15,14 +15,23 @@ const deployed = await startStaticServer({ directory, basePath, applyHeaders: fa
 const withHeaders = await startStaticServer({ directory, basePath });
 let browser;
 try {
-  const locales = [{ path: '', tag: 'en' }, { path: 'zh-hant/', tag: 'zh-Hant' }];
-  const localizedPages = [];
-  for (const { path, tag } of locales) {
+  const localeDirectory = new URL('../apps/web/src/lib/i18n/locales/', import.meta.url);
+  const localeFiles = (await readdir(localeDirectory)).filter((file) => file.endsWith('.json'));
+  const locales = await Promise.all(localeFiles.map(async (file) => {
+    const { languageTag, meta } = JSON.parse(await readFile(new URL(file, localeDirectory), 'utf8'));
+    return { path: file === 'en.json' ? '' : `${file.slice(0, -5)}/`, tag: languageTag, meta };
+  }));
+  const escapeText = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const escapeAttribute = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  assert.ok(locales.some(({ path, tag }) => path === '' && tag === 'en'));
+  for (const { path, tag, meta } of locales) {
     const manifestResponse = await fetch(new URL(`${path}manifest.webmanifest`, deployed.url));
     assert.equal(manifestResponse.headers.get('content-type'), 'application/manifest+json');
     const manifest = await manifestResponse.json();
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.lang, tag);
+    assert.equal(manifest.name, meta.manifestName);
+    assert.equal(manifest.description, meta.manifestDescription);
     assert.equal(manifest.id, `${basePath}/`);
     assert.equal(manifest.scope, `${basePath}/`);
     assert.equal(new URL(manifest.start_url, deployed.url).href, new URL(path, deployed.url).href);
@@ -32,6 +41,8 @@ try {
     assert.equal(shell.status, 200);
     const html = await shell.text();
     assert.ok(html.includes(`<html lang="${tag}">`));
+    assert.ok(html.includes(`<title>${escapeText(meta.title)}</title>`));
+    assert.ok(html.includes(`name="description" content="${escapeAttribute(meta.description)}"`));
     assert.ok(html.includes(`rel="manifest" href="${basePath}/${path}manifest.webmanifest"`));
     assert.ok(html.includes(`rel="canonical" href="${publicUrl(path)}"`));
     for (const alternate of [...locales, { path: '', tag: 'x-default' }]) {
@@ -44,15 +55,6 @@ try {
     const structuredData = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? 'null');
     assert.equal(structuredData?.inLanguage, tag);
     assert.equal(structuredData?.url, publicUrl(path));
-    localizedPages.push({
-      title: html.match(/<title>([^<]+)<\/title>/)?.[1],
-      description: html.match(/name="description" content="([^"]+)"/)?.[1],
-      manifestName: manifest.name,
-    });
-  }
-  for (const key of ['title', 'description', 'manifestName']) {
-    assert.ok(localizedPages.every((localized) => localized[key]), `missing localized ${key}`);
-    assert.notEqual(localizedPages[0][key], localizedPages[1][key]);
   }
   const robots = await fetch(new URL('robots.txt', deployed.url)).then((response) => response.text());
   assert.ok(robots.includes(`Sitemap: ${publicUrl('sitemap.xml')}`));

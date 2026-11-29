@@ -11,8 +11,9 @@
   },
   "messages": {
     "analysis.cancelled": "已取消 AI 分析，可繼續手動遮蔽。",
-    "analysis.completeCount": "AI 找到 {count} 處，請核對內容。",
-    "analysis.completeOne": "AI 找到 {count} 處，請核對內容。",
+    "analysis.completeCount": {
+      "other": "AI 找到 {count} 處，請核對內容。"
+    },
     "analysis.empty": "AI 已分析，沒有找到遮蔽建議。請核對內容。",
     "analysis.failed": "AI 分析失敗。你可以重試，或繼續手動遮蔽。",
     "analysis.finding": "正在找敏感資訊",
@@ -69,8 +70,9 @@
     "editor.emptyRegionsText": "選取文字並按「遮蔽」，區域會列在這裡。",
     "editor.end": "結束",
     "editor.height": "高度",
-    "editor.hiddenCount": "有 {count} 個隱藏字元會影響文字的方向或排版。",
-    "editor.hiddenOne": "有 {count} 個隱藏字元會影響文字的方向或排版。",
+    "editor.hiddenCount": {
+      "other": "有 {count} 個隱藏字元會影響文字的方向或排版。"
+    },
     "editor.history": "編輯紀錄",
     "editor.imageRegion": "圖片區域 {count}",
     "editor.imageText": "圖片文字 {count}",
@@ -202,8 +204,9 @@
     "model.optional": "可手動遮蔽，也可下載本機 AI 協助尋找。",
     "model.panel.analysis": "隱私分析",
     "model.panel.analysisProgress": "隱私分析進度",
-    "model.panel.byte": "{count} 位元組",
-    "model.panel.bytes": "{count} 位元組",
+    "model.panel.bytes": {
+      "other": "{count} 位元組"
+    },
     "model.panel.cached": "模型已下載，可離線載入。",
     "model.panel.cancelDownload": "取消下載",
     "model.panel.cancelLoad": "取消載入",
@@ -236,8 +239,9 @@
     "model.prepare": "準備本機 AI",
     "model.progress.download": "正在下載 · {loaded} / {total}",
     "model.progress.generateAnalyze": "正在辨識敏感區域",
-    "model.progress.generateCount": "{label} · {count} 步",
-    "model.progress.generateOne": "{label} · {count} 步",
+    "model.progress.generateCount": {
+      "other": "{label} · {count} 步"
+    },
     "model.progress.generateRefine": "正在潤飾已遮蔽文字",
     "model.progress.load": "正在載入模型 · {loaded} / {total}",
     "model.progress.ocr": "正在辨識圖片中的文字",
@@ -326,16 +330,18 @@
     "workspace.editor": "內容編輯區",
     "workspace.formatRemoved": "已移除隱藏字元，分析與遮蔽已重設。",
     "workspace.importInput": "匯入相簿或圖片檔案",
-    "workspace.imported": "已匯入 {count} 張圖片。",
-    "workspace.importedOne": "已匯入 {count} 張圖片。",
+    "workspace.imported": {
+      "other": "已匯入 {count} 張圖片。"
+    },
     "workspace.item": "項目",
     "workspace.itemName": "項目名稱",
     "workspace.items": "工作區項目",
     "workspace.lastEdited": "更新於 {date}",
     "workspace.loadError": "無法讀取本機工作區。你仍可匯入內容，本次操作將保留在這個頁面。",
     "workspace.loadingItems": "正在開啟…",
-    "workspace.migrated": "{count} 筆舊版資料已移入目前工作階段，請選擇要儲存的項目。",
-    "workspace.migratedOne": "{count} 筆舊版資料已移入目前工作階段，請選擇要儲存的項目。",
+    "workspace.migrated": {
+      "other": "{count} 筆舊版資料已移入目前工作階段，請選擇要儲存的項目。"
+    },
     "workspace.newText": "新增文字",
     "workspace.noItems": "沒有項目",
     "workspace.open": "開啟工作區",

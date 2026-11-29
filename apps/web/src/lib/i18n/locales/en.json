@@ -11,8 +11,10 @@
   },
   "messages": {
     "analysis.cancelled": "AI analysis was canceled. You can continue redacting manually.",
-    "analysis.completeCount": "AI found {count} areas to review.",
-    "analysis.completeOne": "AI found {count} area to review.",
+    "analysis.completeCount": {
+      "one": "AI found {count} area to review.",
+      "other": "AI found {count} areas to review."
+    },
     "analysis.empty": "AI found no suggested redactions. Please review the content.",
     "analysis.failed": "AI analysis failed. Retry or continue redacting manually.",
     "analysis.finding": "Finding sensitive information",
@@ -69,8 +71,10 @@
     "editor.emptyRegionsText": "Select text and choose Redact to see regions listed here.",
     "editor.end": "End",
     "editor.height": "Height",
-    "editor.hiddenCount": "{count} hidden characters affect text direction or formatting.",
-    "editor.hiddenOne": "{count} hidden character affects text direction or formatting.",
+    "editor.hiddenCount": {
+      "one": "{count} hidden character affects text direction or formatting.",
+      "other": "{count} hidden characters affect text direction or formatting."
+    },
     "editor.history": "Edit history",
     "editor.imageRegion": "Image region {count}",
     "editor.imageText": "Image text {count}",
@@ -202,8 +206,10 @@
     "model.optional": "Redact manually or download local AI to help find sensitive information.",
     "model.panel.analysis": "Privacy analysis",
     "model.panel.analysisProgress": "Privacy analysis progress",
-    "model.panel.byte": "{count} byte",
-    "model.panel.bytes": "{count} bytes",
+    "model.panel.bytes": {
+      "one": "{count} byte",
+      "other": "{count} bytes"
+    },
     "model.panel.cached": "The model is downloaded and can load offline.",
     "model.panel.cancelDownload": "Cancel download",
     "model.panel.cancelLoad": "Cancel loading",
@@ -236,8 +242,10 @@
     "model.prepare": "Set up local AI",
     "model.progress.download": "Downloading · {loaded} / {total}",
     "model.progress.generateAnalyze": "Identifying sensitive regions",
-    "model.progress.generateCount": "{label} · {count} steps",
-    "model.progress.generateOne": "{label} · {count} step",
+    "model.progress.generateCount": {
+      "one": "{label} · {count} step",
+      "other": "{label} · {count} steps"
+    },
     "model.progress.generateRefine": "Refining redacted text",
     "model.progress.load": "Loading model · {loaded} / {total}",
     "model.progress.ocr": "Recognizing text in image",
@@ -326,16 +334,20 @@
     "workspace.editor": "Content editor",
     "workspace.formatRemoved": "Hidden characters were removed. Analysis and redactions were reset.",
     "workspace.importInput": "Import images from your device",
-    "workspace.imported": "Imported {count} images.",
-    "workspace.importedOne": "Imported {count} image.",
+    "workspace.imported": {
+      "one": "Imported {count} image.",
+      "other": "Imported {count} images."
+    },
     "workspace.item": "Item",
     "workspace.itemName": "Item name",
     "workspace.items": "Workspace items",
     "workspace.lastEdited": "Updated {date}",
     "workspace.loadError": "Could not open the local workspace. You can still import content and work in this tab.",
     "workspace.loadingItems": "Opening…",
-    "workspace.migrated": "Moved {count} items from the previous version into this session. Choose which items to save.",
-    "workspace.migratedOne": "Moved {count} item from the previous version into this session. Choose whether to save it.",
+    "workspace.migrated": {
+      "one": "Moved {count} item from the previous version into this session. Choose whether to save it.",
+      "other": "Moved {count} items from the previous version into this session. Choose which items to save."
+    },
     "workspace.newText": "New text",
     "workspace.noItems": "No items",
     "workspace.open": "Open workspace",

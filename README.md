@@ -54,7 +54,7 @@ Deploy the `apps/web/build` directory produced by `pnpm build` to a static HTTPS
 
 English is the default at `/`. Traditional Chinese is available at `/zh-hant/`. The language menu remembers an explicit choice for this deployment. On a first visit, the browser's language preferences can suggest switching. Both routes share one installable app, a workspace, model files, and the offline service worker.
 
-Locale JSON files define app text, manifest labels, and search and social metadata. Use the English file as the template for a new locale and preserve the message keys and interpolation placeholders. The build discovers the locale files and generates the routes, manifests, reciprocal `hreflang` links, and sitemap. Set `VEILMETRY_SITE_ORIGIN` to the site's HTTPS origin and `VEILMETRY_BASE_PATH` to its optional deployment subpath for canonical and social URLs. The GitHub Pages workflow reads both values from Pages. [Locale files](apps/web/src/lib/i18n/locales)
+Locale JSON files define app text, manifest labels, and search and social metadata. Use the English file as the template for a new locale and preserve the message keys and interpolation placeholders. Plural messages need an `other` form and can include the forms used by that language. The build discovers the locale files and generates the routes, manifests, reciprocal `hreflang` links, and sitemap. Set `VEILMETRY_SITE_ORIGIN` to the site's HTTPS origin and `VEILMETRY_BASE_PATH` to its optional deployment subpath for canonical and social URLs. The GitHub Pages workflow reads both values from Pages. [Locale files](apps/web/src/lib/i18n/locales)
 
 ## Use Privacy Core independently
 

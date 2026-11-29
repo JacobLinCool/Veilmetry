@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-test.use({ locale: 'zh-TW', launchOptions: { args: ['--disable-gpu'] } });
+test.use({ locale: 'zh-Hant', launchOptions: { args: ['--disable-gpu'] } });
 
 async function chooseLanguage(page: Page, name: 'English' | '繁體中文') {
   await page.getByTestId('language-menu').click();
@@ -13,7 +13,7 @@ test('suggests the browser language and preserves an unsaved draft and preview w
   await expect(suggestion).toHaveAttribute('href', '/zh-hant/');
   await expect(page).toHaveURL((url) => url.pathname === '/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  expect(await page.evaluate(() => navigator.language)).toBe('zh-TW');
+  expect(await page.evaluate(() => navigator.language)).toBe('zh-Hant');
 
   const draft = 'Meet 王小明 in Reykjavík at 16:20 — 研究備忘 🧪';
   await page.getByTestId('start-text').click();

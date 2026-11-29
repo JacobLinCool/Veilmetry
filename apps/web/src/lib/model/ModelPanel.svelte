@@ -119,7 +119,7 @@
       <div><dt>{t('model.panel.downloadSize')}</dt><dd title={t('model.panel.bytes', { count: MODEL_BYTES })}>{formatBytes(MODEL_BYTES)}</dd></div>
       <div>
         <dt>{t('model.panel.downloaded')}</dt>
-        <dd data-testid="model-cached-size" data-bytes={controller.storage?.cachedBytes} title={controller.storage?.cachedBytes === undefined ? undefined : t(controller.storage.cachedBytes === 1 ? 'model.panel.byte' : 'model.panel.bytes', { count: controller.storage.cachedBytes })}>
+        <dd data-testid="model-cached-size" data-bytes={controller.storage?.cachedBytes} title={controller.storage?.cachedBytes === undefined ? undefined : t('model.panel.bytes', { count: controller.storage.cachedBytes })}>
           {controller.storage?.cachedBytes === undefined ? t('model.panel.unknown') : formatBytes(controller.storage.cachedBytes)}
         </dd>
       </div>
